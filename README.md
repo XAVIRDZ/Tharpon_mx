@@ -6,10 +6,19 @@ El [sistema visual de Flutter](docs/diseno/sistema_visual/README.md) documenta e
 
 ## Autenticación de Tharpon MX
 
-Configura Flutter con la URL del proyecto y la clave publicable `sb_publishable_…` del [panel de Supabase](https://supabase.com/dashboard/project/higowqchuedxlxlpydso/settings/api-keys).
+Para ejecutar en Android por USB, guarda un archivo local `.env.android.json` en la raíz. Usa la URL del proyecto y la clave publicable `sb_publishable_…` del [panel de Supabase](https://supabase.com/dashboard/project/higowqchuedxlxlpydso/settings/api-keys). Git ignora este archivo.
 
-```powershell
-flutter run --dart-define=SUPABASE_URL=https://higowqchuedxlxlpydso.supabase.co --dart-define=SUPABASE_PUBLISHABLE_KEY=CLAVE_PUBLICABLE_DEL_PROYECTO
+```json
+{
+  "SUPABASE_URL": "https://higowqchuedxlxlpydso.supabase.co",
+  "SUPABASE_PUBLISHABLE_KEY": "CLAVE_PUBLICABLE_DEL_PROYECTO"
+}
+```
+
+Desde Git Bash, ejecuta este comando en la raíz. Para otro dispositivo, sustituye el identificador por el que muestra `flutter devices`.
+
+```bash
+flutter run -d 53K0225829002875 --dart-define-from-file=.env.android.json
 ```
 
 El SDK restaura la sesión en el dispositivo. Antes de abrir los módulos, la aplicación consulta `perfiles` por el ID de esa sesión y exige un perfil activo con rol `cliente` o `admin`. El formulario de acceso administrativo exige el rol `admin`. Ambos roles autenticados entran en los módulos actuales de Flutter y Perfil muestra el rol validado. El registro público envía únicamente el nombre como metadato y el trigger existente asigna el rol `cliente`. Cuando Supabase requiere confirmar el correo, la aplicación indica que hay que revisar la bandeja de entrada.
