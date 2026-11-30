@@ -14,11 +14,13 @@ class PantallaInicio extends StatefulWidget {
     required this.onAbrirPromociones,
     required this.entorno,
     required this.puntos,
+    this.actualizarPuntos,
   });
 
   final ValueChanged<ModuloApp> onAbrirModulo;
   final VoidCallback onAbrirPromociones;
   final EntornoGeo entorno;
+  final Future<void> Function()? actualizarPuntos;
   final ValueNotifier<Future<List<FilaCliente>>> puntos;
 
   @override
@@ -29,8 +31,12 @@ class _PantallaInicioState extends State<PantallaInicio> {
   Future<void> _actualizar() async {
     widget.entorno.actualizarClima();
     widget.entorno.actualizarMar();
-    await Future.wait([widget.entorno.clima.value, widget.entorno.mar.value])
-        .then<void>((_) {}, onError: (Object _, StackTrace _) {});
+    await Future.wait<Object?>([
+      widget.entorno.clima.value,
+      widget.entorno.mar.value,
+      if (widget.actualizarPuntos case final actualizar?)
+        actualizar().then<Object?>((_) => null),
+    ]).then<void>((_) {}, onError: (Object _, StackTrace _) {});
   }
 
   @override

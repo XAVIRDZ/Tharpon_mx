@@ -141,11 +141,11 @@ class _PantallaMapaState extends State<PantallaMapa> {
     );
   }
 
-  void _actualizar() {
+  Future<void> _actualizar() async {
     final consulta =
         widget.repo?.puntosPesca() ?? Future.value(<FilaCliente>[]);
-    consulta.ignore();
     widget.puntos.value = consulta;
+    await consulta.then<void>((_) {}, onError: (Object _, StackTrace _) {});
   }
 
   @override
@@ -172,6 +172,7 @@ class _PantallaMapaState extends State<PantallaMapa> {
             ['{x}', '{y}', '{z}'].every(_url.contains) &&
             (_url == _osm || _atribucion.isNotEmpty);
         return ListaCliente(
+          actualizar: widget.repo == null ? null : _actualizar,
           children: [
             const EncabezadoApp(titulo: 'Mapa', destacado: true),
             TextField(

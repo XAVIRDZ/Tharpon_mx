@@ -146,6 +146,7 @@ class _PantallaArchivoState extends State<PantallaArchivo> {
           ], _busqueda),
         );
         return ListaCliente(
+          actualizar: recargar,
           children: [
             BotonPrincipal(
               texto: _capturas

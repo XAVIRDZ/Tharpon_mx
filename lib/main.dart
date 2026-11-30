@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'compartido/servicios/almacen_sesion.dart';
@@ -9,8 +10,21 @@ import 'modulos/autenticacion/pantalla_login.dart';
 import 'modulos/inicio/pantalla_bienvenida.dart';
 import 'nucleo/tema_app.dart';
 
-void main() {
+void main() => iniciarApp(RolPerfil.cliente);
+
+void iniciarApp(RolPerfil variante) {
   WidgetsFlutterBinding.ensureInitialized();
+  if (!kIsWeb &&
+      defaultTargetPlatform == TargetPlatform.android &&
+      appFlavor != variante.name) {
+    runApp(
+      TarponMX(
+        variante: variante,
+        errorInicio: 'Usa el flavor ${variante.name} con su punto de entrada.',
+      ),
+    );
+    return;
+  }
   const url = String.fromEnvironment('SUPABASE_URL');
   const clave = String.fromEnvironment('SUPABASE_PUBLISHABLE_KEY');
   const retornoWeb = String.fromEnvironment('SUPABASE_AUTH_REDIRECT_URL');
@@ -21,13 +35,14 @@ void main() {
       uri.host.isEmpty ||
       !clave.startsWith(prefijoPublicable) ||
       clave.length == prefijoPublicable.length) {
-    runApp(const TarponMX());
+    runApp(TarponMX(variante: variante));
     return;
   }
 
   runApp(
     TarponMX(
-      inicializacion: _inicializar(url, clave, uri, retornoWeb),
+      variante: variante,
+      inicializacion: _inicializar(url, clave, uri, retornoWeb, variante),
       conectarDatos: true,
     ),
   );
@@ -38,18 +53,32 @@ Future<ServicioAutenticacion> _inicializar(
   String clave,
   Uri uri,
   String retornoWeb,
+  RolPerfil variante,
 ) async {
   final esMovil =
       !kIsWeb &&
       (defaultTargetPlatform == TargetPlatform.android ||
           defaultTargetPlatform == TargetPlatform.iOS);
+  final admin = variante == RolPerfil.admin;
+  const retornoWebAdmin = String.fromEnvironment(
+    'SUPABASE_ADMIN_AUTH_REDIRECT_URL',
+  );
+  final retorno = admin ? retornoWebAdmin : retornoWeb;
   final destino = esMovil
-      ? 'tharponmx://auth/callback'
-      : (retornoWeb.isEmpty ? null : retornoWeb);
+      ? (admin
+            ? 'tharponmx-admin://auth/callback'
+            : 'tharponmx://auth/callback')
+      : (retorno.isEmpty ? null : retorno);
   final claveAnterior = 'sb-${uri.host.split('.').first}-auth-token';
   final almacen = AlmacenSesion(
-    SharedPreferencesLocalStorage(persistSessionKey: '$claveAnterior-v2'),
-    anterior: SharedPreferencesLocalStorage(persistSessionKey: claveAnterior),
+    SharedPreferencesLocalStorage(
+      persistSessionKey: admin
+          ? '$claveAnterior-admin-v2'
+          : '$claveAnterior-v2',
+    ),
+    anterior: admin
+        ? null
+        : SharedPreferencesLocalStorage(persistSessionKey: claveAnterior),
   );
   final callback = destino == null ? null : Uri.parse(destino);
   final supabase = await Supabase.initialize(
@@ -61,6 +90,7 @@ Future<ServicioAutenticacion> _inicializar(
       pkceAsyncStorage: AlmacenVerificadorPkce(
         SharedPreferencesGotrueAsyncStorage(),
         almacen,
+        prefijo: admin ? 'admin-' : '',
       ),
       detectSessionInUriPredicate: (enlace) {
         if (callback != null &&
@@ -91,12 +121,14 @@ Future<ServicioAutenticacion> _inicializar(
 class TarponMX extends StatelessWidget {
   const TarponMX({
     super.key,
+    this.variante = RolPerfil.cliente,
     this.servicio,
     this.errorInicio,
     this.inicializacion,
     this.conectarDatos = false,
   });
 
+  final RolPerfil variante;
   final ServicioAutenticacion? servicio;
   final String? errorInicio;
   final Future<ServicioAutenticacion>? inicializacion;
@@ -106,6 +138,7 @@ class TarponMX extends StatelessWidget {
   Widget build(BuildContext context) {
     final autenticacion = servicio;
     return MaterialApp(
+      title: variante == RolPerfil.admin ? 'Tharpon MX Admin' : 'Tharpon MX',
       debugShowCheckedModeBanner: false,
       theme: TemaApp.oscuro,
       home: inicializacion != null
@@ -119,18 +152,23 @@ class TarponMX extends StatelessWidget {
                 }
                 if (resultado.data case final servicio?) {
                   return ControlAcceso(
+                    variante: variante,
                     servicio: servicio,
                     cliente: conectarDatos ? Supabase.instance.client : null,
                   );
                 }
-                return const PantallaBienvenida();
+                return variante == RolPerfil.admin
+                    ? const PantallaEstadoAcceso(
+                        mensaje: 'Iniciando Tharpon MX Admin…',
+                      )
+                    : const PantallaBienvenida();
               },
             )
           : autenticacion == null
           ? PantallaEstadoAcceso(
               mensaje: errorInicio ?? 'Configura SUPABASE_URL y SUPABASE_PUBLISHABLE_KEY para continuar.',
             )
-          : ControlAcceso(servicio: autenticacion),
+          : ControlAcceso(servicio: autenticacion, variante: variante),
     );
   }
 }

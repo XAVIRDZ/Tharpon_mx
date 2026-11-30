@@ -7,8 +7,9 @@ import 'estado_operacion.dart';
 
 Future<void> confirmarCierreSesion(
   BuildContext context,
-  Future<void> Function() cerrarSesion,
-) => showDialog<void>(
+  Future<void> Function() cerrarSesion, {
+  String? detalle = 'Tus capturas y notas se conservarán.',
+}) => showDialog<void>(
   context: context,
   useRootNavigator: false,
   barrierDismissible: false,
@@ -16,12 +17,13 @@ Future<void> confirmarCierreSesion(
     duration: MovimientoApp.duracion(context, MovimientoApp.dialogo),
     curve: MovimientoApp.salida,
   ),
-  builder: (_) => _DialogoCierre(cerrarSesion: cerrarSesion),
+  builder: (_) => _DialogoCierre(cerrarSesion: cerrarSesion, detalle: detalle),
 );
 
 class _DialogoCierre extends StatefulWidget {
-  const _DialogoCierre({required this.cerrarSesion});
+  const _DialogoCierre({required this.cerrarSesion, required this.detalle});
   final Future<void> Function() cerrarSesion;
+  final String? detalle;
 
   @override
   State<_DialogoCierre> createState() => _DialogoCierreState();
@@ -63,11 +65,10 @@ class _DialogoCierreState extends State<_DialogoCierre> {
             const EncabezadoApp(titulo: 'Cerrar sesión'),
             const SizedBox(height: MedidasApp.normal),
             const Text('¿Deseas salir de tu cuenta?'),
-            const SizedBox(height: MedidasApp.pequeno),
-            Text(
-              'Tus capturas y notas se conservarán.',
-              style: Theme.of(context).textTheme.bodySmall,
-            ),
+            if (widget.detalle case final detalle?) ...[
+              const SizedBox(height: MedidasApp.pequeno),
+              Text(detalle, style: Theme.of(context).textTheme.bodySmall),
+            ],
             if (_ocupado || _error != null) ...[
               const SizedBox(height: MedidasApp.normal),
               EstadoOperacion(

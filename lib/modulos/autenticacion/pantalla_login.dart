@@ -46,14 +46,14 @@ class PantallaLogin extends StatefulWidget {
   const PantallaLogin({
     super.key,
     required this.servicio,
-    required this.alCambiarAcceso,
+    required this.admin,
     required this.alRestablecer,
     this.nuevaContrasena = false,
     this.aviso,
   });
 
   final ServicioAutenticacion servicio;
-  final ValueChanged<bool> alCambiarAcceso;
+  final bool admin;
   final VoidCallback alRestablecer;
   final bool nuevaContrasena;
   final String? aviso;
@@ -70,7 +70,7 @@ class _PantallaLoginState extends State<PantallaLogin> {
   final _confirmacion = TextEditingController();
 
   late _Modo _modo = widget.nuevaContrasena ? _Modo.restablecer : _Modo.login;
-  bool _admin = false;
+  bool get _admin => widget.admin;
   bool _ocupado = false;
   bool _visible = false;
   String? _mensaje;
@@ -112,14 +112,10 @@ class _PantallaLoginState extends State<PantallaLogin> {
     super.dispose();
   }
 
-  void _cambiar(_Modo modo, {bool? admin, String? mensaje}) {
+  void _cambiar(_Modo modo, {String? mensaje}) {
     FocusScope.of(context).unfocus();
     _contrasena.clear();
     _confirmacion.clear();
-    if (admin != null) {
-      widget.alCambiarAcceso(admin);
-      _admin = admin;
-    }
     setState(() {
       _formulario = GlobalKey<FormState>();
       _modo = modo;
@@ -503,14 +499,6 @@ class _PantallaLoginState extends State<PantallaLogin> {
             _botonSecundario(
               '¿Olvidaste tu contraseña?',
               () => _cambiar(_Modo.recuperar),
-            ),
-            TextButton(
-              onPressed: _ocupado
-                  ? null
-                  : () => _cambiar(_Modo.login, admin: !_admin),
-              child: Text(
-                _admin ? 'Acceso de clientes' : 'Acceso administrativo',
-              ),
             ),
           ] else if (_modo != _Modo.restablecer)
             Padding(

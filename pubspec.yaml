@@ -69,6 +69,7 @@ dev_dependencies:
 # =====================================================
 
 flutter:
+  default-flavor: cliente
 
   # Habilita los iconos de Material Design.
   uses-material-design: true
@@ -82,6 +83,7 @@ flutter:
   # Flutter podrá acceder a los archivos que
   # se encuentren dentro de este directorio.
   assets:
+    - assets/admin/
     - assets/logos/
     - assets/autenticacion/
     - assets/estados/

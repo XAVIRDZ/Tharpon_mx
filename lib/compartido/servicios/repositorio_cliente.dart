@@ -47,7 +47,7 @@ class RepositorioCliente {
     (a, b) => _cliente
         .from('puntos_pesca')
         .select(
-          'id,nombre,descripcion,latitud,longitud,imagen_path,publicado,puntos_especies(especies(id,nombre,publicado))',
+          'id,nombre,descripcion,latitud,longitud,imagen_path,publicado,puntos_especies(especies!inner(id,nombre,publicado))',
         )
         .eq('publicado', true)
         .eq('puntos_especies.especies.publicado', true)
@@ -326,6 +326,12 @@ class RepositorioCliente {
     if (!renovar && guardada != null) return guardada.$2;
     final firma = _cliente.storage.from(bucket).createSignedUrl(ruta, 300);
     _firmas[clave] = (ahora.add(const Duration(minutes: 4)), firma);
+    firma.then<void>(
+      (_) {},
+      onError: (Object _, StackTrace _) {
+        if (identical(_firmas[clave]?.$2, firma)) _firmas.remove(clave);
+      },
+    );
     return firma;
   }
 

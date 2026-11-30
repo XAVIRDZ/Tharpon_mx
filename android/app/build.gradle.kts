@@ -23,6 +23,23 @@ android {
         versionName = flutter.versionName
     }
 
+    flavorDimensions += "aplicacion"
+    productFlavors {
+        create("cliente") {
+            dimension = "aplicacion"
+            manifestPlaceholders["appLabel"] = "Tharpon MX"
+            manifestPlaceholders["authScheme"] = "tharponmx"
+            manifestPlaceholders["appIcon"] = "@mipmap/ic_launcher"
+        }
+        create("admin") {
+            dimension = "aplicacion"
+            applicationIdSuffix = ".admin"
+            manifestPlaceholders["appLabel"] = "Tharpon MX Admin"
+            manifestPlaceholders["authScheme"] = "tharponmx-admin"
+            manifestPlaceholders["appIcon"] = "@drawable/ic_launcher_admin"
+        }
+    }
+
     buildTypes {
         release {
             signingConfig = signingConfigs.getByName("debug")

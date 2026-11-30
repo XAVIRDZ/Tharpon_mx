@@ -5,14 +5,22 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../compartido/servicios/servicio_autenticacion.dart';
 import '../../compartido/widgets/estado_operacion.dart';
+import '../admin/pantalla_admin.dart';
+import '../admin/repositorio_admin.dart';
 import '../navegacion/pantalla_navegacion.dart';
 import 'pantalla_login.dart';
 
 class ControlAcceso extends StatefulWidget {
-  const ControlAcceso({super.key, required this.servicio, this.cliente});
+  const ControlAcceso({
+    super.key,
+    required this.servicio,
+    required this.variante,
+    this.cliente,
+  });
 
   final ServicioAutenticacion servicio;
   final SupabaseClient? cliente;
+  final RolPerfil variante;
 
   @override
   State<ControlAcceso> createState() => _ControlAccesoState();
@@ -25,7 +33,6 @@ class _ControlAccesoState extends State<ControlAcceso>
   String? _id;
   PerfilAutenticado? _perfil;
   bool _recuperando = false;
-  bool _requiereAdmin = false;
   bool _validando = false;
   int _revision = 0;
   String? _tokenValidado;
@@ -83,7 +90,6 @@ class _ControlAccesoState extends State<ControlAcceso>
         eventoRecuperacion: estado.event == AuthChangeEvent.passwordRecovery,
       );
       if (estado.event == AuthChangeEvent.signedOut) {
-        _requiereAdmin = false;
         _errorSesion = null;
       }
     });
@@ -119,15 +125,12 @@ class _ControlAccesoState extends State<ControlAcceso>
     try {
       final perfil = await widget.servicio.consultarPerfil(
         id,
-        requiereAdmin: _requiereAdmin || _perfil?.rol == RolPerfil.admin,
+        requiereAdmin: widget.variante == RolPerfil.admin,
       );
       if (!mounted || revision != _revision) return;
+      if (perfil.rol != widget.variante) throw const AccesoRestringido();
       setState(() {
-        if (_perfil != null && _perfil?.rol != perfil.rol) {
-          _navegador = GlobalKey<NavigatorState>();
-        }
         _perfil = perfil;
-        _requiereAdmin = _requiereAdmin || perfil.rol == RolPerfil.admin;
         _errorSesion = null;
       });
     } catch (error) {
@@ -177,10 +180,7 @@ class _ControlAccesoState extends State<ControlAcceso>
         servicio: widget.servicio,
         nuevaContrasena: _recuperando,
         aviso: _aviso,
-        alCambiarAcceso: (admin) {
-          _requiereAdmin = admin;
-          _aviso = null;
-        },
+        admin: widget.variante == RolPerfil.admin,
         alRestablecer: () {
           _aviso =
               'Contraseña actualizada. Inicia sesión con tu nueva contraseña.';
@@ -207,11 +207,19 @@ class _ControlAccesoState extends State<ControlAcceso>
             child: Navigator(
               key: _navegador,
               onGenerateRoute: (_) => MaterialPageRoute<void>(
-                builder: (_) => PantallaNavegacion(
-                  perfil: perfil,
-                  cliente: widget.cliente,
-                  cerrarSesion: widget.servicio.cerrarSesion,
-                ),
+                builder: (_) => widget.variante == RolPerfil.admin
+                    ? PantallaAdmin(
+                        perfil: perfil,
+                        cerrarSesion: widget.servicio.cerrarSesion,
+                        repositorio: widget.cliente == null
+                            ? null
+                            : RepositorioAdmin(widget.cliente!),
+                      )
+                    : PantallaNavegacion(
+                        perfil: perfil,
+                        cliente: widget.cliente,
+                        cerrarSesion: widget.servicio.cerrarSesion,
+                      ),
               ),
             ),
           ),

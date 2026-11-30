@@ -15,7 +15,13 @@ class PantallaPerfil extends StatelessWidget {
 
   Widget _salir(BuildContext context, Future<void> Function() salir) =>
       OutlinedButton(
-        onPressed: () => confirmarCierreSesion(context, salir),
+        onPressed: () => confirmarCierreSesion(
+          context,
+          salir,
+          detalle: perfil?.rol == RolPerfil.admin
+              ? null
+              : 'Tus capturas y notas se conservarán.',
+        ),
         child: const Text('Cerrar sesión'),
       );
 
@@ -28,7 +34,12 @@ class PantallaPerfil extends StatelessWidget {
       repo == null
           ? ListaCliente(
               children: [
-                const Text('Perfil del Usuario', textAlign: TextAlign.center),
+                Text(
+                  perfil?.rol == RolPerfil.admin
+                      ? 'Perfil administrativo'
+                      : 'Perfil del Usuario',
+                  textAlign: TextAlign.center,
+                ),
                 if (perfil case final perfil?) ...[
                   Text(perfil.nombre, textAlign: TextAlign.center),
                   Text(
@@ -45,6 +56,7 @@ class PantallaPerfil extends StatelessWidget {
               builder: (context, fila, recargar) {
                 final avatar = fila['avatar_path'] as String?;
                 return ListaCliente(
+                  actualizar: recargar,
                   children: [
                     const EncabezadoApp(
                       titulo: 'Mi cuenta',

@@ -36,6 +36,7 @@ class PantallaNavegacion extends StatefulWidget {
 class _PantallaNavegacionState extends State<PantallaNavegacion> {
   ModuloApp _modulo = ModuloApp.inicio;
   bool _promociones = false;
+  final _revisiones = <ModuloApp, int>{};
   final _visitados = {ModuloApp.inicio, ModuloApp.clima};
   late final RepositorioCliente? _repo =
       widget.cliente == null || widget.perfil == null
@@ -57,9 +58,22 @@ class _PantallaNavegacionState extends State<PantallaNavegacion> {
     if (_modulo == modulo && _promociones == promociones) return;
     setState(() {
       _modulo = modulo;
-      _visitados.add(modulo);
+      if (!_visitados.add(modulo) || modulo == ModuloApp.equipo) {
+        _revisiones.update(modulo, (valor) => valor + 1, ifAbsent: () => 1);
+      }
       _promociones = promociones;
     });
+    if (modulo == ModuloApp.mapa || modulo == ModuloApp.inicio) {
+      _actualizarPuntos();
+    }
+  }
+
+  Future<void> _actualizarPuntos() async {
+    final repo = _repo;
+    if (repo == null) return;
+    final consulta = repo.puntosPesca();
+    _puntos.value = consulta;
+    await consulta.then<void>((_) {}, onError: (Object _, StackTrace _) {});
   }
 
   void _abrirPerfil() {
@@ -104,12 +118,16 @@ class _PantallaNavegacionState extends State<PantallaNavegacion> {
         PantallaInicio(
           entorno: _entorno,
           puntos: _puntos,
+          actualizarPuntos: _actualizarPuntos,
           onAbrirModulo: _seleccionar,
           onAbrirPromociones: () =>
               _seleccionar(ModuloApp.equipo, promociones: true),
         ),
         if (_visitados.contains(ModuloApp.especies))
-          PantallaEspecies(repo: _repo)
+          PantallaEspecies(
+            repo: _repo,
+            revision: _revisiones[ModuloApp.especies] ?? 0,
+          )
         else
           const SizedBox.shrink(),
         PantallaClima(entorno: _entorno),
@@ -122,11 +140,18 @@ class _PantallaNavegacionState extends State<PantallaNavegacion> {
         else
           const SizedBox.shrink(),
         if (_visitados.contains(ModuloApp.equipo))
-          PantallaEquipamiento(mostrarPromociones: _promociones, repo: _repo)
+          PantallaEquipamiento(
+            mostrarPromociones: _promociones,
+            repo: _repo,
+            revision: _revisiones[ModuloApp.equipo] ?? 0,
+          )
         else
           const SizedBox.shrink(),
         if (_visitados.contains(ModuloApp.consejos))
-          PantallaConsejos(repo: _repo)
+          PantallaConsejos(
+            repo: _repo,
+            revision: _revisiones[ModuloApp.consejos] ?? 0,
+          )
         else
           const SizedBox.shrink(),
       ],

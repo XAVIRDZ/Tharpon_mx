@@ -86,14 +86,15 @@ class AlmacenSesion extends LocalStorage {
 /// GoTrue lee el verificador antes de intercambiar el código por una sesión.
 /// El verificador de recuperación termina con el nombre del evento.
 class AlmacenVerificadorPkce extends GotrueAsyncStorage {
-  const AlmacenVerificadorPkce(this._datos, this._sesion);
+  const AlmacenVerificadorPkce(this._datos, this._sesion, {this.prefijo = ''});
 
   final GotrueAsyncStorage _datos;
   final AlmacenSesion _sesion;
+  final String prefijo;
 
   @override
   Future<String?> getItem({required String key}) async {
-    final valor = await _datos.getItem(key: key);
+    final valor = await _datos.getItem(key: '$prefijo$key');
     if (key.endsWith('-code-verifier') &&
         valor != null &&
         valor.endsWith('/${AuthChangeEvent.passwordRecovery.name}')) {
@@ -104,8 +105,9 @@ class AlmacenVerificadorPkce extends GotrueAsyncStorage {
 
   @override
   Future<void> setItem({required String key, required String value}) =>
-      _datos.setItem(key: key, value: value);
+      _datos.setItem(key: '$prefijo$key', value: value);
 
   @override
-  Future<void> removeItem({required String key}) => _datos.removeItem(key: key);
+  Future<void> removeItem({required String key}) =>
+      _datos.removeItem(key: '$prefijo$key');
 }

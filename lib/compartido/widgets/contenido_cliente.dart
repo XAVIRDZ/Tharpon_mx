@@ -38,9 +38,11 @@ class ConsultaCliente<T> extends StatefulWidget {
     required this.cargar,
     required this.builder,
     this.cabecera,
+    this.revision = 0,
   });
   final Future<T> Function() cargar;
-  final Widget Function(BuildContext, T, VoidCallback) builder;
+  final Widget Function(BuildContext, T, Future<void> Function()) builder;
+  final int revision;
   final Widget? cabecera;
 
   @override
@@ -49,18 +51,28 @@ class ConsultaCliente<T> extends StatefulWidget {
 
 class _ConsultaClienteState<T> extends State<ConsultaCliente<T>> {
   late Future<T> _consulta = Future.sync(widget.cargar);
-  void _recargar() {
+  @override
+  void didUpdateWidget(covariant ConsultaCliente<T> anterior) {
+    super.didUpdateWidget(anterior);
+    if (anterior.revision != widget.revision) {
+      _consulta = Future<T>.sync(widget.cargar);
+    }
+  }
+
+  Future<void> _recargar() async {
     final consulta = Future<T>.sync(widget.cargar);
     setState(() {
       _consulta = consulta;
     });
+    // FutureBuilder presenta el fallo, incluso cuando la consulta viene de un gesto.
+    await consulta.then<void>((_) {}, onError: (Object _, StackTrace _) {});
   }
 
   @override
   Widget build(BuildContext context) => FutureBuilder<T>(
     future: _consulta,
     builder: (context, estado) {
-      if (estado.connectionState != ConnectionState.done) {
+      if (estado.connectionState != ConnectionState.done && !estado.hasData) {
         return const Center(
           child: Padding(
             padding: EdgeInsets.all(22),
@@ -97,15 +109,24 @@ class _ConsultaClienteState<T> extends State<ConsultaCliente<T>> {
 }
 
 class ListaCliente extends StatelessWidget {
-  const ListaCliente({super.key, required this.children});
+  const ListaCliente({super.key, required this.children, this.actualizar});
   final List<Widget> children;
+  final Future<void> Function()? actualizar;
+
   @override
-  Widget build(BuildContext context) => ListView.separated(
-    padding: const EdgeInsets.all(MedidasApp.margenPantalla),
-    itemCount: children.length,
-    separatorBuilder: (_, _) => const SizedBox(height: MedidasApp.medio),
-    itemBuilder: (_, i) => children[i],
-  );
+  Widget build(BuildContext context) {
+    final recargar = actualizar;
+    final lista = ListView.separated(
+      physics: recargar == null ? null : const AlwaysScrollableScrollPhysics(),
+      padding: const EdgeInsets.all(MedidasApp.margenPantalla),
+      itemCount: children.length,
+      separatorBuilder: (_, _) => const SizedBox(height: MedidasApp.medio),
+      itemBuilder: (_, i) => children[i],
+    );
+    return recargar == null
+        ? lista
+        : RefreshIndicator(onRefresh: recargar, child: lista);
+  }
 }
 
 class FichaCliente extends StatelessWidget {
@@ -188,7 +209,7 @@ class _FotoClienteState extends State<FotoCliente> {
   Widget build(BuildContext context) => FutureBuilder<String>(
     future: _url,
     builder: (context, estado) {
-      if (estado.connectionState != ConnectionState.done) {
+      if (estado.connectionState != ConnectionState.done && !estado.hasData) {
         return const Center(child: Icon(Icons.image_outlined));
       }
       if (estado.hasError) return _fallo();

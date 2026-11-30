@@ -14,8 +14,10 @@ class PantallaEquipamiento extends StatefulWidget {
     super.key,
     this.mostrarPromociones = false,
     this.repo,
+    this.revision = 0,
   });
   final bool mostrarPromociones;
+  final int revision;
   final RepositorioCliente? repo;
 
   @override
@@ -33,12 +35,6 @@ class _PantallaEquipamientoState extends State<PantallaEquipamiento> {
   void dispose() {
     _vencimiento?.cancel();
     super.dispose();
-  }
-
-  Future<List<FilaCliente>> _cargarOfertas() async {
-    final ofertas = await repo.promociones();
-    if (mounted) _programarVencimiento(ofertas);
-    return ofertas;
   }
 
   void _programarVencimiento(List<FilaCliente> ofertas) {
@@ -62,23 +58,38 @@ class _PantallaEquipamientoState extends State<PantallaEquipamiento> {
   }
 
   Future<List<FilaCliente>> _obtenerOfertas() async {
-    final consulta = _consultaOfertas ??= _cargarOfertas();
+    final nueva = _consultaOfertas == null;
+    final consulta = _consultaOfertas ??= repo.promociones();
     try {
-      return await consulta;
+      final ofertas = await consulta;
+      if (nueva && mounted && identical(_consultaOfertas, consulta)) {
+        _programarVencimiento(ofertas);
+      }
+      return ofertas;
     } catch (_) {
       if (identical(_consultaOfertas, consulta)) _consultaOfertas = null;
       rethrow;
     }
   }
 
-  void _recargarOfertas() => setState(() {
+  void _invalidarOfertas() {
+    _vencimiento?.cancel();
     _consultaOfertas = null;
     _revision++;
-  });
+  }
+
+  Future<void> _recargarOfertas() async {
+    setState(_invalidarOfertas);
+    await _obtenerOfertas().then<void>(
+      (_) {},
+      onError: (Object _, StackTrace _) {},
+    );
+  }
 
   @override
   void didUpdateWidget(covariant PantallaEquipamiento anterior) {
     super.didUpdateWidget(anterior);
+    if (anterior.revision != widget.revision) _invalidarOfertas();
     if (anterior.mostrarPromociones != widget.mostrarPromociones) {
       _ofertas = widget.mostrarPromociones;
     }
@@ -199,6 +210,7 @@ class _PantallaEquipamientoState extends State<PantallaEquipamiento> {
         return PageView(children: vigentes.map(tarjeta).toList());
       }
       return ListaCliente(
+        actualizar: _recargarOfertas,
         children: [
           BotonSecundario(
             texto: 'Volver al catálogo',
@@ -238,12 +250,17 @@ class _PantallaEquipamientoState extends State<PantallaEquipamiento> {
           repo: repo,
           tipo: TipoCatalogo.equipo,
           abrirProducto: _detalle,
+          revision: widget.revision,
+          actualizarCabecera: _recargarOfertas,
           cabecera: [
             const EncabezadoApp(titulo: 'Promociones'),
             SizedBox(height: 125, child: _promociones(carrusel: true)),
             BotonSecundario(
               texto: 'Ver todas las promociones',
-              alPulsar: () => setState(() => _ofertas = true),
+              alPulsar: () => setState(() {
+                _ofertas = true;
+                _invalidarOfertas();
+              }),
             ),
             BotonSecundario(
               texto: 'Contacto comercial',

@@ -35,10 +35,11 @@ void main() {
     WidgetTester tester, {
     bool conSesion = true,
     RolPerfil rol = RolPerfil.cliente,
+    RolPerfil variante = RolPerfil.cliente,
   }) async {
     final servicio = _AutenticacionPrueba(conSesion: conSesion, rol: rol);
     addTearDown(servicio.eventos.close);
-    await tester.pumpWidget(TarponMX(servicio: servicio));
+    await tester.pumpWidget(TarponMX(servicio: servicio, variante: variante));
     await tester.pumpAndSettle();
     return servicio;
   }
@@ -289,11 +290,13 @@ void main() {
   });
 
   testWidgets('El acceso administrativo rechaza a un cliente', (tester) async {
-    final servicio = await abrirApp(tester, conSesion: false);
-    final acceso = find.text('Acceso administrativo');
-    await tester.ensureVisible(acceso);
-    await tester.tap(acceso);
-    await tester.pumpAndSettle();
+    final servicio = await abrirApp(
+      tester,
+      conSesion: false,
+      variante: RolPerfil.admin,
+    );
+    expect(find.text('Acceso administrativo'), findsOneWidget);
+    expect(find.text('¿No tienes cuenta? Regístrate'), findsNothing);
     await tester.enterText(
       find.byType(TextFormField).at(0),
       'cliente@example.com',
@@ -302,6 +305,7 @@ void main() {
     await tester.tap(find.text('Iniciar sesión'));
     await tester.pumpAndSettle();
     expect(servicio.validacionAdmin, isTrue);
+    expect(find.text('Panel administrativo'), findsNothing);
     expect(
       find.text('Tu cuenta no tiene acceso a esta sección.'),
       findsOneWidget,
@@ -314,7 +318,9 @@ void main() {
     final servicio = _AutenticacionPrueba(conSesion: true, rol: RolPerfil.admin)
       ..recuperacionPendiente = true;
     addTearDown(servicio.eventos.close);
-    await tester.pumpWidget(TarponMX(servicio: servicio));
+    await tester.pumpWidget(
+      TarponMX(servicio: servicio, variante: RolPerfil.admin),
+    );
     await tester.pumpAndSettle();
     expect(find.text('Crea una nueva contraseña'), findsOneWidget);
 
@@ -322,6 +328,7 @@ void main() {
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
     await tester.pumpAndSettle();
     expect(servicio.consultasPerfil, 0);
+    expect(find.text('Panel administrativo'), findsNothing);
     expect(
       find.byKey(const Key('boton_menu'), skipOffstage: false),
       findsNothing,
@@ -331,8 +338,14 @@ void main() {
   testWidgets('Una renovación retira el acceso al administrador degradado', (
     tester,
   ) async {
-    final servicio = await abrirApp(tester, rol: RolPerfil.admin);
-    await tester.tap(find.byKey(const Key('boton_perfil')));
+    final servicio = await abrirApp(
+      tester,
+      rol: RolPerfil.admin,
+      variante: RolPerfil.admin,
+    );
+    expect(find.text('Panel administrativo'), findsOneWidget);
+    expect(find.byKey(const Key('boton_menu')), findsNothing);
+    await tester.tap(find.byTooltip('Perfil administrativo'));
     await tester.pumpAndSettle();
     expect(find.text('Administrador'), findsOneWidget);
     servicio.rol = RolPerfil.cliente;
@@ -346,7 +359,14 @@ void main() {
     );
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
-    expect(find.text('Perfil del Usuario', skipOffstage: false), findsNothing);
+    expect(
+      find.text('Perfil administrativo', skipOffstage: false),
+      findsNothing,
+    );
+    expect(
+      find.text('Panel administrativo', skipOffstage: false),
+      findsNothing,
+    );
   });
 
   testWidgets('Al volver al primer plano se retira una cuenta desactivada', (
@@ -379,10 +399,10 @@ void main() {
   testWidgets('Cerrar sesión desde Perfil retira las rutas privadas', (
     tester,
   ) async {
-    await abrirApp(tester, rol: RolPerfil.admin);
+    await abrirApp(tester);
     await tester.tap(find.byKey(const Key('boton_perfil')));
     await tester.pumpAndSettle();
-    expect(find.text('Administrador'), findsOneWidget);
+    expect(find.text('Cliente'), findsOneWidget);
     await tester.tap(find.text('Cerrar sesión'));
     await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(FilledButton, 'Cerrar sesión'));
@@ -393,6 +413,51 @@ void main() {
     expect(find.text('Perfil del Usuario', skipOffstage: false), findsNothing);
     expect(
       find.byKey(const Key('boton_menu'), skipOffstage: false),
+      findsNothing,
+    );
+  });
+
+  testWidgets(
+    'Cliente no ofrece acceso administrativo y conserva el registro',
+    (tester) async {
+      await abrirApp(tester, conSesion: false);
+      expect(find.text('Acceso administrativo'), findsNothing);
+      expect(find.text('¿No tienes cuenta? Regístrate'), findsOneWidget);
+      expect(find.text('Panel administrativo'), findsNothing);
+    },
+  );
+
+  testWidgets('Cliente rechaza una sesión administrativa restaurada', (
+    tester,
+  ) async {
+    await abrirApp(tester, rol: RolPerfil.admin);
+    expect(
+      find.text('Tu cuenta no tiene acceso a esta sección.'),
+      findsOneWidget,
+    );
+    expect(find.byKey(const Key('boton_menu')), findsNothing);
+    expect(find.text('Panel administrativo'), findsNothing);
+  });
+
+  testWidgets('Admin restaura su perfil y vuelve al acceso al cerrar sesión', (
+    tester,
+  ) async {
+    final servicio = await abrirApp(
+      tester,
+      rol: RolPerfil.admin,
+      variante: RolPerfil.admin,
+    );
+    expect(servicio.consultasPerfil, 1);
+    await tester.tap(find.byTooltip('Perfil administrativo'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Cerrar sesión'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, 'Cerrar sesión'));
+    await tester.pumpAndSettle();
+    expect(servicio.sesion, isNull);
+    expect(find.text('Acceso administrativo'), findsOneWidget);
+    expect(
+      find.text('Panel administrativo', skipOffstage: false),
       findsNothing,
     );
   });

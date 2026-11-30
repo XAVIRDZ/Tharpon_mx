@@ -56,6 +56,46 @@ void main() {
     expect(await restaurado.accessToken(), 'sesión normal');
     expect(restaurado.recuperacionPendiente, isFalse);
   });
+
+  test(
+    'Las dos variantes aíslan sesión y verificador de recuperación',
+    () async {
+      final discoCliente = _DiscoPrueba();
+      final discoAdmin = _DiscoPrueba();
+      final cliente = AlmacenSesion(discoCliente);
+      final admin = AlmacenSesion(discoAdmin);
+      await cliente.initialize();
+      await admin.initialize();
+
+      final datos = _PkcePrueba();
+      final pkceCliente = AlmacenVerificadorPkce(datos, cliente);
+      final pkceAdmin = AlmacenVerificadorPkce(datos, admin, prefijo: 'admin-');
+      const clave = 'sb-code-verifier';
+      await cliente.persistSession('sesión cliente');
+      await pkceCliente.setItem(key: clave, value: 'confirmación cliente');
+      await pkceAdmin.setItem(
+        key: clave,
+        value: 'verificador/passwordRecovery',
+      );
+
+      expect(await pkceCliente.getItem(key: clave), 'confirmación cliente');
+      expect(
+        await pkceAdmin.getItem(key: clave),
+        'verificador/passwordRecovery',
+      );
+      await pkceAdmin.removeItem(key: clave);
+      expect(await pkceCliente.getItem(key: clave), 'confirmación cliente');
+
+      final clienteRestaurado = AlmacenSesion(discoCliente);
+      final adminRestaurado = AlmacenSesion(discoAdmin);
+      await clienteRestaurado.initialize();
+      await adminRestaurado.initialize();
+      expect(clienteRestaurado.recuperacionPendiente, isFalse);
+      expect(adminRestaurado.recuperacionPendiente, isTrue);
+      await adminRestaurado.removePersistedSession();
+      expect(await clienteRestaurado.accessToken(), 'sesión cliente');
+    },
+  );
 }
 
 class _DiscoPrueba extends LocalStorage {

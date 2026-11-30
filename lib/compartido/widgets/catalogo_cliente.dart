@@ -58,8 +58,12 @@ class CatalogoCliente extends StatefulWidget {
     required this.tipo,
     this.cabecera = const [],
     this.abrirProducto,
+    this.revision = 0,
+    this.actualizarCabecera,
   });
   final RepositorioCliente repo;
+  final int revision;
+  final Future<void> Function()? actualizarCabecera;
   final TipoCatalogo tipo;
   final List<Widget> cabecera;
   final void Function(FilaCliente)? abrirProducto;
@@ -73,6 +77,7 @@ class _CatalogoClienteState extends State<CatalogoCliente> {
   String? _categoria;
   bool _soloFavoritos = false;
   bool _guardando = false;
+  int _revisionFavoritos = 0;
   final _favoritos = ValueNotifier<Set<String>>({});
 
   bool get _especies => widget.tipo == TipoCatalogo.especies;
@@ -87,12 +92,15 @@ class _CatalogoClienteState extends State<CatalogoCliente> {
   Future<(List<FilaCliente>, List<FilaCliente>)> _cargar() async {
     final repo = widget.repo;
     if (_especies) return (await repo.especies(), <FilaCliente>[]);
+    final revision = ++_revisionFavoritos;
     final resultado = await Future.wait([
       _consejos ? repo.consejos() : repo.productos(),
       repo.categorias(equipo: !_consejos),
       if (_consejos) repo.favoritos(),
     ]);
-    if (_consejos && mounted) _favoritos.value = resultado[2] as Set<String>;
+    if (_consejos && mounted && revision == _revisionFavoritos && !_guardando) {
+      _favoritos.value = resultado[2] as Set<String>;
+    }
     return (
       resultado[0] as List<FilaCliente>,
       resultado[1] as List<FilaCliente>,
@@ -102,6 +110,7 @@ class _CatalogoClienteState extends State<CatalogoCliente> {
   Future<void> _alternar(BuildContext contexto, String id) async {
     if (_guardando) return;
     _guardando = true;
+    _revisionFavoritos++;
     final guardados = _favoritos.value;
     final quitar = guardados.contains(id);
     try {
@@ -186,6 +195,7 @@ class _CatalogoClienteState extends State<CatalogoCliente> {
   @override
   Widget build(BuildContext context) => ConsultaCliente(
     cargar: _cargar,
+    revision: widget.revision,
     cabecera: widget.cabecera.isEmpty
         ? null
         : Column(children: widget.cabecera),
@@ -197,10 +207,17 @@ class _CatalogoClienteState extends State<CatalogoCliente> {
         ) => ValueListenableBuilder(
           valueListenable: _favoritos,
           builder: (context, guardados, _) {
+            final categoria = datos.$2.any((fila) => fila['id'] == _categoria)
+                ? _categoria
+                : null;
+            Future<void> actualizar() => Future.wait<void>([
+              recargar(),
+              if (widget.actualizarCabecera case final recargar?) recargar(),
+            ]);
             final visibles = datos.$1.where(
               (fila) =>
                   (!_soloFavoritos || guardados.contains(fila['id'])) &&
-                  (_categoria == null || fila['categoria_id'] == _categoria) &&
+                  (categoria == null || fila['categoria_id'] == categoria) &&
                   coincideBusqueda([
                     _titulo(fila),
                     dato(fila, 'nombre_cientifico'),
@@ -210,6 +227,7 @@ class _CatalogoClienteState extends State<CatalogoCliente> {
                   ], _busqueda),
             );
             return ListaCliente(
+              actualizar: actualizar,
               children: [
                 ...widget.cabecera,
                 EncabezadoApp(
@@ -232,7 +250,7 @@ class _CatalogoClienteState extends State<CatalogoCliente> {
                     ),
                     IconButton(
                       tooltip: 'Actualizar',
-                      onPressed: recargar,
+                      onPressed: actualizar,
                       icon: const Icon(Icons.refresh),
                     ),
                   ],
