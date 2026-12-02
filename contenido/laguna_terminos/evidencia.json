@@ -1,0 +1,362 @@
+﻿[
+    {
+        "especie":  "Centropomus undecimalis",
+        "registros":  [
+                          {
+                              "key":  3053094489,
+                              "decimalLatitude":  18.563,
+                              "decimalLongitude":  -91.838,
+                              "year":  1980
+                          }
+                      ],
+        "foto":  {
+                     "observacion":  407257089,
+                     "id":  748372448,
+                     "licencia":  "cc-by",
+                     "autor":  "(c) Aidan Fern, some rights reserved (CC BY)",
+                     "url":  "https://inaturalist-open-data.s3.amazonaws.com/photos/748372448/medium.jpg",
+                     "archivo":  "centropomus-undecimalis.jpg"
+                 }
+    },
+    {
+        "especie":  "Centropomus parallelus",
+        "registros":  [
+                          {
+                              "key":  3053093715,
+                              "decimalLatitude":  18.563,
+                              "decimalLongitude":  -91.838,
+                              "year":  2011
+                          },
+                          {
+                              "key":  3053094182,
+                              "decimalLatitude":  18.708,
+                              "decimalLongitude":  -91.57,
+                              "year":  1999
+                          },
+                          {
+                              "key":  3053093431,
+                              "decimalLatitude":  18.572,
+                              "decimalLongitude":  -91.43,
+                              "year":  1998
+                          }
+                      ],
+        "foto":  {
+                     "observacion":  411847467,
+                     "id":  757712572,
+                     "licencia":  "cc-by",
+                     "autor":  "(c) Kai Murphy, some rights reserved (CC BY)",
+                     "url":  "https://inaturalist-open-data.s3.amazonaws.com/photos/757712572/medium.jpg",
+                     "archivo":  "centropomus-parallelus.jpg"
+                 }
+    },
+    {
+        "especie":  "Lutjanus griseus",
+        "registros":  [
+                          {
+                              "key":  3053094322,
+                              "decimalLatitude":  18.708,
+                              "decimalLongitude":  -91.57,
+                              "year":  2016
+                          },
+                          {
+                              "key":  3053093447,
+                              "decimalLatitude":  18.572,
+                              "decimalLongitude":  -91.43,
+                              "year":  2011
+                          },
+                          {
+                              "key":  3053093646,
+                              "decimalLatitude":  18.563,
+                              "decimalLongitude":  -91.838,
+                              "year":  1998
+                          }
+                      ],
+        "foto":  {
+                     "observacion":  98560453,
+                     "id":  164122013,
+                     "licencia":  "cc-by",
+                     "autor":  "(c) Eridan Xharahi, some rights reserved (CC BY)",
+                     "url":  "https://inaturalist-open-data.s3.amazonaws.com/photos/164122013/medium.jpg",
+                     "archivo":  "lutjanus-griseus.jpg"
+                 }
+    },
+    {
+        "especie":  "Lutjanus synagris",
+        "registros":  [
+                          {
+                              "key":  3053093325,
+                              "decimalLatitude":  18.708,
+                              "decimalLongitude":  -91.57,
+                              "year":  2017
+                          },
+                          {
+                              "key":  3053094274,
+                              "decimalLatitude":  18.593,
+                              "decimalLongitude":  -91.537,
+                              "year":  2016
+                          },
+                          {
+                              "key":  3053094411,
+                              "decimalLatitude":  18.563,
+                              "decimalLongitude":  -91.838,
+                              "year":  2016
+                          },
+                          {
+                              "key":  3053093448,
+                              "decimalLatitude":  18.572,
+                              "decimalLongitude":  -91.43,
+                              "year":  2011
+                          }
+                      ],
+        "foto":  {
+                     "observacion":  402857180,
+                     "id":  739596351,
+                     "licencia":  "cc-by",
+                     "autor":  "(c) Nigel Hoadley, some rights reserved (CC BY)",
+                     "url":  "https://inaturalist-open-data.s3.amazonaws.com/photos/739596351/medium.jpg",
+                     "archivo":  "lutjanus-synagris.jpg"
+                 }
+    },
+    {
+        "especie":  "Mugil cephalus",
+        "registros":  [
+                          {
+                              "key":  3053093561,
+                              "decimalLatitude":  18.708,
+                              "decimalLongitude":  -91.57,
+                              "year":  1998
+                          }
+                      ],
+        "foto":  {
+                     "observacion":  70810542,
+                     "id":  115184206,
+                     "licencia":  "cc-by",
+                     "autor":  "(c) ajott, some rights reserved (CC BY)",
+                     "url":  "https://inaturalist-open-data.s3.amazonaws.com/photos/115184206/medium.jpg",
+                     "archivo":  "mugil-cephalus.jpg"
+                 }
+    },
+    {
+        "especie":  "Mugil curema",
+        "registros":  [
+                          {
+                              "key":  3053094067,
+                              "decimalLatitude":  18.563,
+                              "decimalLongitude":  -91.838,
+                              "year":  2010
+                          },
+                          {
+                              "key":  3053094342,
+                              "decimalLatitude":  18.708,
+                              "decimalLongitude":  -91.57,
+                              "year":  1999
+                          }
+                      ],
+        "foto":  {
+                     "observacion":  413787550,
+                     "id":  761628032,
+                     "licencia":  "cc-by",
+                     "autor":  "(c) Dean Hester, some rights reserved (CC BY)",
+                     "url":  "https://inaturalist-open-data.s3.amazonaws.com/photos/761628032/medium.jpg",
+                     "archivo":  "mugil-curema.jpg"
+                 }
+    },
+    {
+        "especie":  "Caranx hippos",
+        "registros":  [
+                          {
+                              "key":  3053093651,
+                              "decimalLatitude":  18.572,
+                              "decimalLongitude":  -91.43,
+                              "year":  2016
+                          },
+                          {
+                              "key":  3053093716,
+                              "decimalLatitude":  18.563,
+                              "decimalLongitude":  -91.838,
+                              "year":  2011
+                          },
+                          {
+                              "key":  3053093697,
+                              "decimalLatitude":  18.708,
+                              "decimalLongitude":  -91.57,
+                              "year":  1998
+                          }
+                      ],
+        "foto":  {
+                     "observacion":  416491056,
+                     "id":  767042361,
+                     "licencia":  "cc-by",
+                     "autor":  "(c) Sam Kieschnick, some rights reserved (CC BY)",
+                     "url":  "https://inaturalist-open-data.s3.amazonaws.com/photos/767042361/medium.jpg",
+                     "archivo":  "caranx-hippos.jpg"
+                 }
+    },
+    {
+        "especie":  "Cynoscion nebulosus",
+        "registros":  [
+                          {
+                              "key":  3053093313,
+                              "decimalLatitude":  18.708,
+                              "decimalLongitude":  -91.57,
+                              "year":  2017
+                          },
+                          {
+                              "key":  3053093486,
+                              "decimalLatitude":  18.593,
+                              "decimalLongitude":  -91.537,
+                              "year":  2017
+                          },
+                          {
+                              "key":  3053093962,
+                              "decimalLatitude":  18.572,
+                              "decimalLongitude":  -91.43,
+                              "year":  2017
+                          },
+                          {
+                              "key":  3053094429,
+                              "decimalLatitude":  18.563,
+                              "decimalLongitude":  -91.838,
+                              "year":  2016
+                          }
+                      ],
+        "foto":  {
+                     "observacion":  416598273,
+                     "id":  767256740,
+                     "licencia":  "cc-by",
+                     "autor":  "(c) Russell Parsons, some rights reserved (CC BY)",
+                     "url":  "https://inaturalist-open-data.s3.amazonaws.com/photos/767256740/medium.jpg",
+                     "archivo":  "cynoscion-nebulosus.jpg"
+                 }
+    },
+    {
+        "especie":  "Ariopsis felis",
+        "registros":  [
+                          {
+                              "key":  3053093321,
+                              "decimalLatitude":  18.708,
+                              "decimalLongitude":  -91.57,
+                              "year":  2017
+                          },
+                          {
+                              "key":  3053093460,
+                              "decimalLatitude":  18.593,
+                              "decimalLongitude":  -91.537,
+                              "year":  2017
+                          },
+                          {
+                              "key":  3053093945,
+                              "decimalLatitude":  18.572,
+                              "decimalLongitude":  -91.43,
+                              "year":  2017
+                          },
+                          {
+                              "key":  3053094168,
+                              "decimalLatitude":  18.563,
+                              "decimalLongitude":  -91.838,
+                              "year":  2017
+                          }
+                      ],
+        "foto":  {
+                     "observacion":  89015171,
+                     "id":  146947092,
+                     "licencia":  "cc-by",
+                     "autor":  "(c) Farren Dell Rossman, some rights reserved (CC BY)",
+                     "url":  "https://inaturalist-open-data.s3.amazonaws.com/photos/146947092/medium.jpg",
+                     "archivo":  "ariopsis-felis.jpg"
+                 }
+    },
+    {
+        "especie":  "Bagre marinus",
+        "registros":  [
+                          {
+                              "key":  3053093320,
+                              "decimalLatitude":  18.708,
+                              "decimalLongitude":  -91.57,
+                              "year":  2017
+                          },
+                          {
+                              "key":  3053093458,
+                              "decimalLatitude":  18.593,
+                              "decimalLongitude":  -91.537,
+                              "year":  2017
+                          },
+                          {
+                              "key":  3053093947,
+                              "decimalLatitude":  18.572,
+                              "decimalLongitude":  -91.43,
+                              "year":  2017
+                          },
+                          {
+                              "key":  3053094166,
+                              "decimalLatitude":  18.563,
+                              "decimalLongitude":  -91.838,
+                              "year":  2017
+                          }
+                      ],
+        "foto":  {
+                     "observacion":  410608932,
+                     "id":  755205308,
+                     "licencia":  "cc-by",
+                     "autor":  "(c) Nigel Hoadley, some rights reserved (CC BY)",
+                     "url":  "https://inaturalist-open-data.s3.amazonaws.com/photos/755205308/medium.jpg",
+                     "archivo":  "bagre-marinus.jpg"
+                 }
+    },
+    {
+        "especie":  "Chaetodipterus faber",
+        "registros":  [
+                          {
+                              "key":  3053093306,
+                              "decimalLatitude":  18.708,
+                              "decimalLongitude":  -91.57,
+                              "year":  2017
+                          },
+                          {
+                              "key":  3053093487,
+                              "decimalLatitude":  18.593,
+                              "decimalLongitude":  -91.537,
+                              "year":  2017
+                          },
+                          {
+                              "key":  3053093939,
+                              "decimalLatitude":  18.572,
+                              "decimalLongitude":  -91.43,
+                              "year":  2017
+                          },
+                          {
+                              "key":  3053094178,
+                              "decimalLatitude":  18.563,
+                              "decimalLongitude":  -91.838,
+                              "year":  2017
+                          }
+                      ],
+        "foto":  {
+                     "observacion":  104614281,
+                     "id":  175329665,
+                     "licencia":  "cc-by",
+                     "autor":  "(c) Tom Kennedy, some rights reserved (CC BY)",
+                     "url":  "https://inaturalist-open-data.s3.amazonaws.com/photos/175329665/medium.jpg",
+                     "archivo":  "chaetodipterus-faber.jpg"
+                 }
+    },
+    {
+        "especie":  "Trachinotus carolinus",
+        "registros":  [
+                          {
+                              "key":  3053093528,
+                              "decimalLatitude":  18.572,
+                              "decimalLongitude":  -91.43,
+                              "year":  1998
+                          }
+                      ],
+        "foto":  {
+                     "observacion":  138147543,
+                     "id":  236065644,
+                     "licencia":  "cc-by",
+                     "autor":  "(c) Tia Offner, some rights reserved (CC BY)",
+                     "url":  "https://inaturalist-open-data.s3.amazonaws.com/photos/236065644/medium.jpg",
+                     "archivo":  "trachinotus-carolinus.jpg"
+                 }
+    }
+]

@@ -1,0 +1,704 @@
+{
+    "fecha":  "2026-11-30",
+    "especies":  [
+                     {
+                         "id":  "781e4f8e-43f7-8041-8ba3-d9e241d5796a",
+                         "nombre":  "Bagre bandera",
+                         "cientifico":  "Bagre marinus",
+                         "publicado":  true,
+                         "imagen_path":  "guia/laguna-terminos/v1/bagre-marinus.jpg"
+                     },
+                     {
+                         "id":  "697c79a2-9784-854f-8288-41c9ce490afb",
+                         "nombre":  "Bagre boca chica",
+                         "cientifico":  "Ariopsis felis",
+                         "publicado":  true,
+                         "imagen_path":  "guia/laguna-terminos/v1/ariopsis-felis.jpg"
+                     },
+                     {
+                         "id":  "608191f5-f555-86bb-8e58-3e26f54f07f4",
+                         "nombre":  "Chabela",
+                         "cientifico":  "Chaetodipterus faber",
+                         "publicado":  true,
+                         "imagen_path":  "guia/laguna-terminos/v1/chaetodipterus-faber.jpg"
+                     },
+                     {
+                         "id":  "e10ffeb3-c8b5-8367-8a10-9f3f0f995aed",
+                         "nombre":  "Chucumite",
+                         "cientifico":  "Centropomus parallelus",
+                         "publicado":  true,
+                         "imagen_path":  "guia/laguna-terminos/v1/centropomus-parallelus.jpg"
+                     },
+                     {
+                         "id":  "56415487-b3f1-8366-8c76-44417d4b7e4c",
+                         "nombre":  "Corvina pinta",
+                         "cientifico":  "Cynoscion nebulosus",
+                         "publicado":  true,
+                         "imagen_path":  "guia/laguna-terminos/v1/cynoscion-nebulosus.jpg"
+                     },
+                     {
+                         "id":  "3ca39688-bbfd-821d-80ae-93830618d964",
+                         "nombre":  "Jurel común",
+                         "cientifico":  "Caranx hippos",
+                         "publicado":  true,
+                         "imagen_path":  "guia/laguna-terminos/v1/caranx-hippos.jpg"
+                     },
+                     {
+                         "id":  "5e7fca31-dd38-8289-8b59-39552c0eb634",
+                         "nombre":  "Lisa blanca o liseta",
+                         "cientifico":  "Mugil curema",
+                         "publicado":  true,
+                         "imagen_path":  "guia/laguna-terminos/v1/mugil-curema.jpg"
+                     },
+                     {
+                         "id":  "10f1e315-fb69-8fcc-8aa4-ad793f1d893e",
+                         "nombre":  "Lisa rayada",
+                         "cientifico":  "Mugil cephalus",
+                         "publicado":  true,
+                         "imagen_path":  "guia/laguna-terminos/v1/mugil-cephalus.jpg"
+                     },
+                     {
+                         "id":  "5fe3057c-06d3-894c-8934-60ec38ec822d",
+                         "nombre":  "Pámpano amarillo",
+                         "cientifico":  "Trachinotus carolinus",
+                         "publicado":  true,
+                         "imagen_path":  "guia/laguna-terminos/v1/trachinotus-carolinus.jpg"
+                     },
+                     {
+                         "id":  "bc3ef9c9-e722-8869-881e-e82e80a35332",
+                         "nombre":  "Pargo biajaiba",
+                         "cientifico":  "Lutjanus synagris",
+                         "publicado":  true,
+                         "imagen_path":  "guia/laguna-terminos/v1/lutjanus-synagris.jpg"
+                     },
+                     {
+                         "id":  "a7533f43-50d7-86ca-807e-f86abc67af26",
+                         "nombre":  "Pargo mulato",
+                         "cientifico":  "Lutjanus griseus",
+                         "publicado":  true,
+                         "imagen_path":  "guia/laguna-terminos/v1/lutjanus-griseus.jpg"
+                     },
+                     {
+                         "id":  "e423c154-d2d4-8212-8edf-12560ee94f55",
+                         "nombre":  "Robalo blanco",
+                         "cientifico":  "Centropomus undecimalis",
+                         "publicado":  true,
+                         "imagen_path":  "guia/laguna-terminos/v1/centropomus-undecimalis.jpg"
+                     }
+                 ],
+    "consejos":  [
+                     {
+                         "id":  "2fe5e1db-03b8-8472-8564-339cc86215ab",
+                         "categoria_id":  "c8844333-fc92-4562-8ff6-14c721f8ffd4",
+                         "titulo":  "Anotar también lo que no fue posible comprobar",
+                         "publicado":  true
+                     },
+                     {
+                         "id":  "ec71e89d-bac7-821e-8b12-27b3ac590cb0",
+                         "categoria_id":  "3412d263-e9d1-446c-b8d3-4d3b5f00cfb7",
+                         "titulo":  "Comparar dos pargos del estuario",
+                         "publicado":  true
+                     },
+                     {
+                         "id":  "6ccfecbf-8ba8-84c5-8d42-0a4c481f2dcb",
+                         "categoria_id":  "09437a44-bc9c-41a4-9162-01b5c8860171",
+                         "titulo":  "Compartir un itinerario y hora de regreso",
+                         "publicado":  true
+                     },
+                     {
+                         "id":  "55f95a9e-0b2a-80f6-8a07-023368836adb",
+                         "categoria_id":  "c8844333-fc92-4562-8ff6-14c721f8ffd4",
+                         "titulo":  "Comprobar permisos y restricciones",
+                         "publicado":  true
+                     },
+                     {
+                         "id":  "9d9f55fb-6706-8f15-8864-06704de62993",
+                         "categoria_id":  "26319eeb-b84d-4a80-a8c4-92ac95036f6e",
+                         "titulo":  "Cuidar el equipo después del agua salobre",
+                         "publicado":  true
+                     },
+                     {
+                         "id":  "37ac6fa0-d2e5-8fc1-8c72-9c180163de9a",
+                         "categoria_id":  "3412d263-e9d1-446c-b8d3-4d3b5f00cfb7",
+                         "titulo":  "Distinguir bagres marinos sin tocarlos",
+                         "publicado":  true
+                     },
+                     {
+                         "id":  "cd5525b2-3981-8e7d-80dd-392b2ec2e98f",
+                         "categoria_id":  "bd4c8edb-36fc-4333-a06e-a152dfe91e79",
+                         "titulo":  "Distinguir pronóstico de marea y nivel modelado",
+                         "publicado":  true
+                     },
+                     {
+                         "id":  "964b51ab-82db-8d34-810e-2b73272c5368",
+                         "categoria_id":  "3412d263-e9d1-446c-b8d3-4d3b5f00cfb7",
+                         "titulo":  "Distinguir robalo blanco y chucumite",
+                         "publicado":  true
+                     },
+                     {
+                         "id":  "c9b109de-a1a3-8bf5-8803-3d78b8e2e8bf",
+                         "categoria_id":  "c8844333-fc92-4562-8ff6-14c721f8ffd4",
+                         "titulo":  "Distinguir un mapa de una ruta de acceso",
+                         "publicado":  true
+                     },
+                     {
+                         "id":  "52b8b911-6144-8733-8f07-db800e0ac08a",
+                         "categoria_id":  "bd4c8edb-36fc-4333-a06e-a152dfe91e79",
+                         "titulo":  "Elegir la estación mareográfica pertinente",
+                         "publicado":  true
+                     },
+                     {
+                         "id":  "5d7ec517-da7d-8a80-8909-3170022a6d48",
+                         "categoria_id":  "09437a44-bc9c-41a4-9162-01b5c8860171",
+                         "titulo":  "Elegir una posición estable en la orilla",
+                         "publicado":  true
+                     },
+                     {
+                         "id":  "152d44bf-a3d9-88f6-837f-02be3d4ac1c6",
+                         "categoria_id":  "26319eeb-b84d-4a80-a8c4-92ac95036f6e",
+                         "titulo":  "Equilibrar caña, carrete y línea",
+                         "publicado":  true
+                     },
+                     {
+                         "id":  "97b6f0f3-4692-8a28-8615-074e2dcf1210",
+                         "categoria_id":  "bd4c8edb-36fc-4333-a06e-a152dfe91e79",
+                         "titulo":  "Interpretar altura, período y dirección del oleaje",
+                         "publicado":  true
+                     },
+                     {
+                         "id":  "638282f4-5b76-85fb-82cc-50aa98daa345",
+                         "categoria_id":  "09437a44-bc9c-41a4-9162-01b5c8860171",
+                         "titulo":  "Interrumpir la actividad ante tormenta eléctrica",
+                         "publicado":  true
+                     },
+                     {
+                         "id":  "0a2d071d-5023-8777-8527-bf5ae532e70a",
+                         "categoria_id":  "3412d263-e9d1-446c-b8d3-4d3b5f00cfb7",
+                         "titulo":  "Leer las pistas de una lisa",
+                         "publicado":  true
+                     },
+                     {
+                         "id":  "b8646be3-1c1c-8648-8147-57b32fcd37a2",
+                         "categoria_id":  "26319eeb-b84d-4a80-a8c4-92ac95036f6e",
+                         "titulo":  "Llevar equipo de observación",
+                         "publicado":  true
+                     },
+                     {
+                         "id":  "f99b0777-0721-8156-864a-a8dc44991ce9",
+                         "categoria_id":  "11b90d9b-c6ef-4d6e-b9b9-47543b19b74b",
+                         "titulo":  "Observar los bordes de manglar sin alterarlos",
+                         "publicado":  true
+                     },
+                     {
+                         "id":  "3c3b6ffe-b666-8926-8d04-b533e4cc8b19",
+                         "categoria_id":  "bd4c8edb-36fc-4333-a06e-a152dfe91e79",
+                         "titulo":  "Planear con avisos de norte y cambios de viento",
+                         "publicado":  true
+                     },
+                     {
+                         "id":  "c691a0cf-37f8-876b-88e5-df9d863bed11",
+                         "categoria_id":  "09437a44-bc9c-41a4-9162-01b5c8860171",
+                         "titulo":  "Preparar el chaleco antes de embarcar",
+                         "publicado":  true
+                     },
+                     {
+                         "id":  "7dc785b6-0280-8b91-8c9f-2f0c29789a70",
+                         "categoria_id":  "26319eeb-b84d-4a80-a8c4-92ac95036f6e",
+                         "titulo":  "Preparar las herramientas antes de salir",
+                         "publicado":  true
+                     },
+                     {
+                         "id":  "d3bb74c1-b3bf-8f18-8ddf-40a00cf8b5ee",
+                         "categoria_id":  "11b90d9b-c6ef-4d6e-b9b9-47543b19b74b",
+                         "titulo":  "Preparar una liberación cuidadosa",
+                         "publicado":  true
+                     },
+                     {
+                         "id":  "cfd9b917-eca0-8be4-83ab-5cc08544c1ae",
+                         "categoria_id":  "bd4c8edb-36fc-4333-a06e-a152dfe91e79",
+                         "titulo":  "Reconocer corriente en una boca lagunar",
+                         "publicado":  true
+                     },
+                     {
+                         "id":  "25b47d3e-65f5-8b0d-8f85-61fd84b80259",
+                         "categoria_id":  "3412d263-e9d1-446c-b8d3-4d3b5f00cfb7",
+                         "titulo":  "Reconocer una corvina pinta",
+                         "publicado":  true
+                     },
+                     {
+                         "id":  "b70bd6a5-c395-8b17-81bc-ef7cc0c72332",
+                         "categoria_id":  "11b90d9b-c6ef-4d6e-b9b9-47543b19b74b",
+                         "titulo":  "Reconocer y proteger los pastos marinos",
+                         "publicado":  true
+                     },
+                     {
+                         "id":  "a205d1ab-ebe8-8469-83b1-84df66cb87be",
+                         "categoria_id":  "09437a44-bc9c-41a4-9162-01b5c8860171",
+                         "titulo":  "Reducir la exposición al calor en visitas largas",
+                         "publicado":  true
+                     },
+                     {
+                         "id":  "fc081a11-3380-8988-8043-30d26f9013a1",
+                         "categoria_id":  "c8844333-fc92-4562-8ff6-14c721f8ffd4",
+                         "titulo":  "Registrar hábitat y ubicación con contexto",
+                         "publicado":  true
+                     },
+                     {
+                         "id":  "6dc68110-a579-89df-8c16-04e37db3d99b",
+                         "categoria_id":  "c8844333-fc92-4562-8ff6-14c721f8ffd4",
+                         "titulo":  "Registrar la talla con una referencia",
+                         "publicado":  true
+                     },
+                     {
+                         "id":  "26402a65-5800-8f94-825b-d7c1827a5efc",
+                         "categoria_id":  "11b90d9b-c6ef-4d6e-b9b9-47543b19b74b",
+                         "titulo":  "Retirar sedal y otros residuos sin dañar el hábitat",
+                         "publicado":  true
+                     },
+                     {
+                         "id":  "b672f109-fddb-816b-8055-4be174b527ed",
+                         "categoria_id":  "26319eeb-b84d-4a80-a8c4-92ac95036f6e",
+                         "titulo":  "Revisar el desgaste del sedal",
+                         "publicado":  true
+                     },
+                     {
+                         "id":  "3eaa6a27-81c5-8e44-85bb-494344780f69",
+                         "categoria_id":  "11b90d9b-c6ef-4d6e-b9b9-47543b19b74b",
+                         "titulo":  "Tomar una fotografía útil para identificar",
+                         "publicado":  true
+                     }
+                 ],
+    "categorias":  [
+                       {
+                           "id":  "c8844333-fc92-4562-8ff6-14c721f8ffd4",
+                           "nombre":  "Técnicas",
+                           "publicado":  true
+                       },
+                       {
+                           "id":  "26319eeb-b84d-4a80-a8c4-92ac95036f6e",
+                           "nombre":  "Equipo",
+                           "publicado":  true
+                       },
+                       {
+                           "id":  "11b90d9b-c6ef-4d6e-b9b9-47543b19b74b",
+                           "nombre":  "Conservación",
+                           "publicado":  true
+                       },
+                       {
+                           "id":  "09437a44-bc9c-41a4-9162-01b5c8860171",
+                           "nombre":  "Seguridad",
+                           "publicado":  true
+                       },
+                       {
+                           "id":  "bd4c8edb-36fc-4333-a06e-a152dfe91e79",
+                           "nombre":  "Clima y mareas",
+                           "publicado":  true
+                       },
+                       {
+                           "id":  "3412d263-e9d1-446c-b8d3-4d3b5f00cfb7",
+                           "nombre":  "Especies",
+                           "publicado":  true
+                       }
+                   ],
+    "zonas":  [
+                  {
+                      "id":  "4fa7a9ae-86d6-8a87-8dfe-db245cb04554",
+                      "nombre":  "Zona ambiental · Sector centro-sur de Laguna de Términos",
+                      "publicado":  false
+                  },
+                  {
+                      "id":  "ca9a1ba4-8bd2-85ba-85cb-3f7ec4674d69",
+                      "nombre":  "Zona ambiental · Sector norte de Laguna de Términos",
+                      "publicado":  false
+                  },
+                  {
+                      "id":  "359a4b2d-73e5-84fb-87d5-352b9a174d98",
+                      "nombre":  "Zona ambiental · Sector occidental de Laguna de Términos",
+                      "publicado":  false
+                  },
+                  {
+                      "id":  "4844223c-59cc-8d9c-899a-95999f4aab9c",
+                      "nombre":  "Zona ambiental · Sector oriental de Laguna de Términos",
+                      "publicado":  false
+                  }
+              ],
+    "asociaciones":  [
+                         [
+                             "359a4b2d-73e5-84fb-87d5-352b9a174d98",
+                             "3ca39688-bbfd-821d-80ae-93830618d964"
+                         ],
+                         [
+                             "359a4b2d-73e5-84fb-87d5-352b9a174d98",
+                             "56415487-b3f1-8366-8c76-44417d4b7e4c"
+                         ],
+                         [
+                             "359a4b2d-73e5-84fb-87d5-352b9a174d98",
+                             "5e7fca31-dd38-8289-8b59-39552c0eb634"
+                         ],
+                         [
+                             "359a4b2d-73e5-84fb-87d5-352b9a174d98",
+                             "608191f5-f555-86bb-8e58-3e26f54f07f4"
+                         ],
+                         [
+                             "359a4b2d-73e5-84fb-87d5-352b9a174d98",
+                             "697c79a2-9784-854f-8288-41c9ce490afb"
+                         ],
+                         [
+                             "359a4b2d-73e5-84fb-87d5-352b9a174d98",
+                             "781e4f8e-43f7-8041-8ba3-d9e241d5796a"
+                         ],
+                         [
+                             "359a4b2d-73e5-84fb-87d5-352b9a174d98",
+                             "a7533f43-50d7-86ca-807e-f86abc67af26"
+                         ],
+                         [
+                             "359a4b2d-73e5-84fb-87d5-352b9a174d98",
+                             "bc3ef9c9-e722-8869-881e-e82e80a35332"
+                         ],
+                         [
+                             "359a4b2d-73e5-84fb-87d5-352b9a174d98",
+                             "e10ffeb3-c8b5-8367-8a10-9f3f0f995aed"
+                         ],
+                         [
+                             "359a4b2d-73e5-84fb-87d5-352b9a174d98",
+                             "e423c154-d2d4-8212-8edf-12560ee94f55"
+                         ],
+                         [
+                             "4844223c-59cc-8d9c-899a-95999f4aab9c",
+                             "3ca39688-bbfd-821d-80ae-93830618d964"
+                         ],
+                         [
+                             "4844223c-59cc-8d9c-899a-95999f4aab9c",
+                             "56415487-b3f1-8366-8c76-44417d4b7e4c"
+                         ],
+                         [
+                             "4844223c-59cc-8d9c-899a-95999f4aab9c",
+                             "5fe3057c-06d3-894c-8934-60ec38ec822d"
+                         ],
+                         [
+                             "4844223c-59cc-8d9c-899a-95999f4aab9c",
+                             "608191f5-f555-86bb-8e58-3e26f54f07f4"
+                         ],
+                         [
+                             "4844223c-59cc-8d9c-899a-95999f4aab9c",
+                             "697c79a2-9784-854f-8288-41c9ce490afb"
+                         ],
+                         [
+                             "4844223c-59cc-8d9c-899a-95999f4aab9c",
+                             "781e4f8e-43f7-8041-8ba3-d9e241d5796a"
+                         ],
+                         [
+                             "4844223c-59cc-8d9c-899a-95999f4aab9c",
+                             "a7533f43-50d7-86ca-807e-f86abc67af26"
+                         ],
+                         [
+                             "4844223c-59cc-8d9c-899a-95999f4aab9c",
+                             "bc3ef9c9-e722-8869-881e-e82e80a35332"
+                         ],
+                         [
+                             "4844223c-59cc-8d9c-899a-95999f4aab9c",
+                             "e10ffeb3-c8b5-8367-8a10-9f3f0f995aed"
+                         ],
+                         [
+                             "4fa7a9ae-86d6-8a87-8dfe-db245cb04554",
+                             "56415487-b3f1-8366-8c76-44417d4b7e4c"
+                         ],
+                         [
+                             "4fa7a9ae-86d6-8a87-8dfe-db245cb04554",
+                             "608191f5-f555-86bb-8e58-3e26f54f07f4"
+                         ],
+                         [
+                             "4fa7a9ae-86d6-8a87-8dfe-db245cb04554",
+                             "697c79a2-9784-854f-8288-41c9ce490afb"
+                         ],
+                         [
+                             "4fa7a9ae-86d6-8a87-8dfe-db245cb04554",
+                             "781e4f8e-43f7-8041-8ba3-d9e241d5796a"
+                         ],
+                         [
+                             "4fa7a9ae-86d6-8a87-8dfe-db245cb04554",
+                             "bc3ef9c9-e722-8869-881e-e82e80a35332"
+                         ],
+                         [
+                             "ca9a1ba4-8bd2-85ba-85cb-3f7ec4674d69",
+                             "10f1e315-fb69-8fcc-8aa4-ad793f1d893e"
+                         ],
+                         [
+                             "ca9a1ba4-8bd2-85ba-85cb-3f7ec4674d69",
+                             "3ca39688-bbfd-821d-80ae-93830618d964"
+                         ],
+                         [
+                             "ca9a1ba4-8bd2-85ba-85cb-3f7ec4674d69",
+                             "56415487-b3f1-8366-8c76-44417d4b7e4c"
+                         ],
+                         [
+                             "ca9a1ba4-8bd2-85ba-85cb-3f7ec4674d69",
+                             "5e7fca31-dd38-8289-8b59-39552c0eb634"
+                         ],
+                         [
+                             "ca9a1ba4-8bd2-85ba-85cb-3f7ec4674d69",
+                             "608191f5-f555-86bb-8e58-3e26f54f07f4"
+                         ],
+                         [
+                             "ca9a1ba4-8bd2-85ba-85cb-3f7ec4674d69",
+                             "697c79a2-9784-854f-8288-41c9ce490afb"
+                         ],
+                         [
+                             "ca9a1ba4-8bd2-85ba-85cb-3f7ec4674d69",
+                             "781e4f8e-43f7-8041-8ba3-d9e241d5796a"
+                         ],
+                         [
+                             "ca9a1ba4-8bd2-85ba-85cb-3f7ec4674d69",
+                             "a7533f43-50d7-86ca-807e-f86abc67af26"
+                         ],
+                         [
+                             "ca9a1ba4-8bd2-85ba-85cb-3f7ec4674d69",
+                             "bc3ef9c9-e722-8869-881e-e82e80a35332"
+                         ],
+                         [
+                             "ca9a1ba4-8bd2-85ba-85cb-3f7ec4674d69",
+                             "e10ffeb3-c8b5-8367-8a10-9f3f0f995aed"
+                         ]
+                     ],
+    "archivos":  [
+                     "guia/laguna-terminos/v1/centropomus-undecimalis.jpg",
+                     "guia/laguna-terminos/v1/centropomus-parallelus.jpg",
+                     "guia/laguna-terminos/v1/lutjanus-griseus.jpg",
+                     "guia/laguna-terminos/v1/lutjanus-synagris.jpg",
+                     "guia/laguna-terminos/v1/mugil-cephalus.jpg",
+                     "guia/laguna-terminos/v1/mugil-curema.jpg",
+                     "guia/laguna-terminos/v1/caranx-hippos.jpg",
+                     "guia/laguna-terminos/v1/cynoscion-nebulosus.jpg",
+                     "guia/laguna-terminos/v1/ariopsis-felis.jpg",
+                     "guia/laguna-terminos/v1/bagre-marinus.jpg",
+                     "guia/laguna-terminos/v1/chaetodipterus-faber.jpg",
+                     "guia/laguna-terminos/v1/trachinotus-carolinus.jpg"
+                 ],
+    "migracion":  "20261201012120_relaciones_guia_especies",
+    "relaciones":  {
+                       "consejos":  [
+                                        [
+                                            "10f1e315-fb69-8fcc-8aa4-ad793f1d893e",
+                                            "0a2d071d-5023-8777-8527-bf5ae532e70a"
+                                        ],
+                                        [
+                                            "10f1e315-fb69-8fcc-8aa4-ad793f1d893e",
+                                            "6dc68110-a579-89df-8c16-04e37db3d99b"
+                                        ],
+                                        [
+                                            "10f1e315-fb69-8fcc-8aa4-ad793f1d893e",
+                                            "b70bd6a5-c395-8b17-81bc-ef7cc0c72332"
+                                        ],
+                                        [
+                                            "3ca39688-bbfd-821d-80ae-93830618d964",
+                                            "152d44bf-a3d9-88f6-837f-02be3d4ac1c6"
+                                        ],
+                                        [
+                                            "3ca39688-bbfd-821d-80ae-93830618d964",
+                                            "d3bb74c1-b3bf-8f18-8ddf-40a00cf8b5ee"
+                                        ],
+                                        [
+                                            "3ca39688-bbfd-821d-80ae-93830618d964",
+                                            "fc081a11-3380-8988-8043-30d26f9013a1"
+                                        ],
+                                        [
+                                            "56415487-b3f1-8366-8c76-44417d4b7e4c",
+                                            "25b47d3e-65f5-8b0d-8f85-61fd84b80259"
+                                        ],
+                                        [
+                                            "56415487-b3f1-8366-8c76-44417d4b7e4c",
+                                            "b70bd6a5-c395-8b17-81bc-ef7cc0c72332"
+                                        ],
+                                        [
+                                            "56415487-b3f1-8366-8c76-44417d4b7e4c",
+                                            "d3bb74c1-b3bf-8f18-8ddf-40a00cf8b5ee"
+                                        ],
+                                        [
+                                            "5e7fca31-dd38-8289-8b59-39552c0eb634",
+                                            "0a2d071d-5023-8777-8527-bf5ae532e70a"
+                                        ],
+                                        [
+                                            "5e7fca31-dd38-8289-8b59-39552c0eb634",
+                                            "6dc68110-a579-89df-8c16-04e37db3d99b"
+                                        ],
+                                        [
+                                            "5e7fca31-dd38-8289-8b59-39552c0eb634",
+                                            "b70bd6a5-c395-8b17-81bc-ef7cc0c72332"
+                                        ],
+                                        [
+                                            "5fe3057c-06d3-894c-8934-60ec38ec822d",
+                                            "3eaa6a27-81c5-8e44-85bb-494344780f69"
+                                        ],
+                                        [
+                                            "5fe3057c-06d3-894c-8934-60ec38ec822d",
+                                            "97b6f0f3-4692-8a28-8615-074e2dcf1210"
+                                        ],
+                                        [
+                                            "5fe3057c-06d3-894c-8934-60ec38ec822d",
+                                            "fc081a11-3380-8988-8043-30d26f9013a1"
+                                        ],
+                                        [
+                                            "608191f5-f555-86bb-8e58-3e26f54f07f4",
+                                            "3eaa6a27-81c5-8e44-85bb-494344780f69"
+                                        ],
+                                        [
+                                            "608191f5-f555-86bb-8e58-3e26f54f07f4",
+                                            "b70bd6a5-c395-8b17-81bc-ef7cc0c72332"
+                                        ],
+                                        [
+                                            "608191f5-f555-86bb-8e58-3e26f54f07f4",
+                                            "fc081a11-3380-8988-8043-30d26f9013a1"
+                                        ],
+                                        [
+                                            "697c79a2-9784-854f-8288-41c9ce490afb",
+                                            "37ac6fa0-d2e5-8fc1-8c72-9c180163de9a"
+                                        ],
+                                        [
+                                            "697c79a2-9784-854f-8288-41c9ce490afb",
+                                            "3eaa6a27-81c5-8e44-85bb-494344780f69"
+                                        ],
+                                        [
+                                            "697c79a2-9784-854f-8288-41c9ce490afb",
+                                            "7dc785b6-0280-8b91-8c9f-2f0c29789a70"
+                                        ],
+                                        [
+                                            "781e4f8e-43f7-8041-8ba3-d9e241d5796a",
+                                            "37ac6fa0-d2e5-8fc1-8c72-9c180163de9a"
+                                        ],
+                                        [
+                                            "781e4f8e-43f7-8041-8ba3-d9e241d5796a",
+                                            "3eaa6a27-81c5-8e44-85bb-494344780f69"
+                                        ],
+                                        [
+                                            "781e4f8e-43f7-8041-8ba3-d9e241d5796a",
+                                            "7dc785b6-0280-8b91-8c9f-2f0c29789a70"
+                                        ],
+                                        [
+                                            "a7533f43-50d7-86ca-807e-f86abc67af26",
+                                            "3eaa6a27-81c5-8e44-85bb-494344780f69"
+                                        ],
+                                        [
+                                            "a7533f43-50d7-86ca-807e-f86abc67af26",
+                                            "ec71e89d-bac7-821e-8b12-27b3ac590cb0"
+                                        ],
+                                        [
+                                            "a7533f43-50d7-86ca-807e-f86abc67af26",
+                                            "f99b0777-0721-8156-864a-a8dc44991ce9"
+                                        ],
+                                        [
+                                            "bc3ef9c9-e722-8869-881e-e82e80a35332",
+                                            "3eaa6a27-81c5-8e44-85bb-494344780f69"
+                                        ],
+                                        [
+                                            "bc3ef9c9-e722-8869-881e-e82e80a35332",
+                                            "b70bd6a5-c395-8b17-81bc-ef7cc0c72332"
+                                        ],
+                                        [
+                                            "bc3ef9c9-e722-8869-881e-e82e80a35332",
+                                            "ec71e89d-bac7-821e-8b12-27b3ac590cb0"
+                                        ],
+                                        [
+                                            "e10ffeb3-c8b5-8367-8a10-9f3f0f995aed",
+                                            "3eaa6a27-81c5-8e44-85bb-494344780f69"
+                                        ],
+                                        [
+                                            "e10ffeb3-c8b5-8367-8a10-9f3f0f995aed",
+                                            "964b51ab-82db-8d34-810e-2b73272c5368"
+                                        ],
+                                        [
+                                            "e10ffeb3-c8b5-8367-8a10-9f3f0f995aed",
+                                            "f99b0777-0721-8156-864a-a8dc44991ce9"
+                                        ],
+                                        [
+                                            "e423c154-d2d4-8212-8edf-12560ee94f55",
+                                            "964b51ab-82db-8d34-810e-2b73272c5368"
+                                        ],
+                                        [
+                                            "e423c154-d2d4-8212-8edf-12560ee94f55",
+                                            "d3bb74c1-b3bf-8f18-8ddf-40a00cf8b5ee"
+                                        ],
+                                        [
+                                            "e423c154-d2d4-8212-8edf-12560ee94f55",
+                                            "f99b0777-0721-8156-864a-a8dc44991ce9"
+                                        ]
+                                    ],
+                       "equipo":  [
+                                      [
+                                          "10f1e315-fb69-8fcc-8aa4-ad793f1d893e",
+                                          "83a8cb58-1235-4c3c-93ab-9b1ac74a2b32"
+                                      ],
+                                      [
+                                          "10f1e315-fb69-8fcc-8aa4-ad793f1d893e",
+                                          "f18a694a-c251-496f-9610-06566e302de1"
+                                      ],
+                                      [
+                                          "3ca39688-bbfd-821d-80ae-93830618d964",
+                                          "4c63d086-23d6-4855-81a6-2dd8511d554f"
+                                      ],
+                                      [
+                                          "3ca39688-bbfd-821d-80ae-93830618d964",
+                                          "8ea0edb2-7f74-4a3c-8719-6a684d068f84"
+                                      ],
+                                      [
+                                          "3ca39688-bbfd-821d-80ae-93830618d964",
+                                          "a7ee147e-330e-4c0a-86fe-187f114eab9a"
+                                      ],
+                                      [
+                                          "56415487-b3f1-8366-8c76-44417d4b7e4c",
+                                          "83a8cb58-1235-4c3c-93ab-9b1ac74a2b32"
+                                      ],
+                                      [
+                                          "5e7fca31-dd38-8289-8b59-39552c0eb634",
+                                          "83a8cb58-1235-4c3c-93ab-9b1ac74a2b32"
+                                      ],
+                                      [
+                                          "5e7fca31-dd38-8289-8b59-39552c0eb634",
+                                          "f18a694a-c251-496f-9610-06566e302de1"
+                                      ],
+                                      [
+                                          "5fe3057c-06d3-894c-8934-60ec38ec822d",
+                                          "83a8cb58-1235-4c3c-93ab-9b1ac74a2b32"
+                                      ],
+                                      [
+                                          "5fe3057c-06d3-894c-8934-60ec38ec822d",
+                                          "f18a694a-c251-496f-9610-06566e302de1"
+                                      ],
+                                      [
+                                          "608191f5-f555-86bb-8e58-3e26f54f07f4",
+                                          "83a8cb58-1235-4c3c-93ab-9b1ac74a2b32"
+                                      ],
+                                      [
+                                          "608191f5-f555-86bb-8e58-3e26f54f07f4",
+                                          "f18a694a-c251-496f-9610-06566e302de1"
+                                      ],
+                                      [
+                                          "697c79a2-9784-854f-8288-41c9ce490afb",
+                                          "83a8cb58-1235-4c3c-93ab-9b1ac74a2b32"
+                                      ],
+                                      [
+                                          "781e4f8e-43f7-8041-8ba3-d9e241d5796a",
+                                          "83a8cb58-1235-4c3c-93ab-9b1ac74a2b32"
+                                      ],
+                                      [
+                                          "a7533f43-50d7-86ca-807e-f86abc67af26",
+                                          "83a8cb58-1235-4c3c-93ab-9b1ac74a2b32"
+                                      ],
+                                      [
+                                          "bc3ef9c9-e722-8869-881e-e82e80a35332",
+                                          "83a8cb58-1235-4c3c-93ab-9b1ac74a2b32"
+                                      ],
+                                      [
+                                          "e10ffeb3-c8b5-8367-8a10-9f3f0f995aed",
+                                          "83a8cb58-1235-4c3c-93ab-9b1ac74a2b32"
+                                      ],
+                                      [
+                                          "e423c154-d2d4-8212-8edf-12560ee94f55",
+                                          "83a8cb58-1235-4c3c-93ab-9b1ac74a2b32"
+                                      ],
+                                      [
+                                          "e423c154-d2d4-8212-8edf-12560ee94f55",
+                                          "f18a694a-c251-496f-9610-06566e302de1"
+                                      ]
+                                  ]
+                   }
+}

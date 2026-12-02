@@ -1,0 +1,67 @@
+{
+  "consulta": "2026-11-30",
+  "registros": [
+    {
+      "nombre": "Isla Aguada · litoral de la laguna",
+      "latitud": 18.7876667,
+      "longitud": -91.4990278,
+      "publicado": false,
+      "categoria": "Interés ambiental",
+      "descripcion": "Referencia del litoral de Isla Aguada, en el margen nororiental de la Laguna de Términos. El marcador representa el punto de muestreo documentado por COFEPRIS, sin indicación de acceso ni desembarque.",
+      "habitat": "Franja costera próxima a la confluencia lagunar. La documentación regional describe manglar y ambientes someros.",
+      "especies_documentadas": [
+        {"nombre": "Tonina (Tursiops truncatus)", "alcance": "Laguna de Términos e Isla Aguada a escala regional. El marcador indica un muestreo de agua, sin registro de avistamiento puntual."}
+      ],
+      "acceso": "CONANP identifica recorridos turísticos desde la localidad. Pendiente verificar horarios, operadores y acceso vigente al punto indicado.",
+      "restricciones": "El programa de manejo prevé evitar interferencias con la arribazón de tortugas. Referencia ambiental sin autorización de pesca verificada.",
+      "fotografia": {
+        "archivo": "fotos_mapa/isla-aguada.jpg",
+        "autor": "panza.rayada",
+        "licencia": "CC BY-SA 3.0",
+        "licencia_url": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "fuente": "https://commons.wikimedia.org/wiki/File:Malec%C3%B3n_Isla_Aguada_-_panoramio.jpg",
+        "alcance": "Vista del malecón de la localidad, distinta del punto de muestreo. Versión reducida por Wikimedia Commons.",
+        "sha256": "735a768e073b7b7667cc3013deaf894de69c75fbae91dce453f74713ff0c6c37"
+      },
+      "fuentes": [
+        "https://www.gob.mx/cms/uploads/attachment/file/962383/Campeche.pdf#page=2",
+        "https://www.openstreetmap.org/node/289578921",
+        "https://www.inegi.org.mx/app/biblioteca/ficha.html?upc=889463854449",
+        "https://descubreanp.conanp.gob.mx/es/conanp/ANP?suri=93",
+        "https://www.conanp.gob.mx/que_hacemos/pdf/programas_manejo/lagunaterminos.pdf#page=147",
+        "https://www.scielo.org.mx/scielo.php?pid=S2007-33642015000200297&script=sci_arttext"
+      ]
+    },
+    {
+      "nombre": "Zacatal · Boca del Carmen",
+      "latitud": 18.6305278,
+      "longitud": -91.8288889,
+      "publicado": false,
+      "categoria": "Interés ambiental",
+      "descripcion": "Referencia de la Boca del Carmen, intercambio entre la laguna y el Golfo. La coordenada corresponde al punto Zacatal (puente) publicado por COFEPRIS.",
+      "habitat": "Canal estuarino en la boca occidental, influido por aportes fluviales y agua marina.",
+      "especies_documentadas": [
+        {"nombre": "Tonina (Tursiops truncatus)", "alcance": "Documentada en el sector Boca del Carmen mediante registros históricos de desplazamiento y varamientos; sin atribución al marcador puntual."}
+      ],
+      "acceso": "El puente es infraestructura vial. Pendiente confirmar opciones terrestres autorizadas para observación y restricciones locales.",
+      "restricciones": "El punto de muestreo no acredita acceso público, navegación segura ni autorización de pesca. Verificar con CONANP y autoridades locales.",
+      "fotografia": {
+        "archivo": "fotos_mapa/zacatal.jpg",
+        "autor": "ProtoplasmaKid",
+        "licencia": "CC BY-SA 4.0",
+        "licencia_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "fuente": "https://commons.wikimedia.org/wiki/File:Panorama_esf%C3%A9rico_del_Puente_El_Zacatal,_Golfo_de_M%C3%A9xico_y_Laguna_de_T%C3%A9rminos.jpg",
+        "alcance": "Panorama aéreo del puente y la boca. Versión reducida por Wikimedia Commons.",
+        "sha256": "38bcbd22206279392a1d18c3864061025c4d99aa0af37c6f847361c61bb1b327"
+      },
+      "fuentes": [
+        "https://www.gob.mx/cms/uploads/attachment/file/962383/Campeche.pdf#page=2",
+        "https://www.openstreetmap.org/relation/5961454",
+        "https://www.inegi.org.mx/contenidos/productos/prod_serv/contenidos/espanol/bvinegi/productos/geografia/tematicas/uso_suelo/1_250_000/serie_VI/889463863427.pdf",
+        "https://www.biodiversidad.gob.mx/publicaciones/librosDig/pdf/reservasBiosfera4.pdf#page=28",
+        "https://simec.conanp.gob.mx/informacion/ficha/118",
+        "https://link.springer.com/article/10.1007/s12237-024-01337-8"
+      ]
+    }
+  ]
+}
