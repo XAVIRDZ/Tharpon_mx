@@ -31,6 +31,10 @@ migrate_working_dir/
 .pub-cache/
 .pub/
 /build/
+/android/build/
+*.apk
+*.aab
+/libpchatç.zip
 /coverage/
 
 # Symbolication related
