@@ -1,8 +1,16 @@
-# tharpom_mx
+# Tharpon MX
 
 La [guía de módulos cliente](docs/modulos_cliente.md) describe las pantallas conectadas a Supabase y las pruebas de integración pendientes con dos cuentas.
 
 El [sistema visual de Flutter](docs/diseno/sistema_visual/README.md) documenta el tema oscuro, las variantes del logotipo, los componentes compartidos y las referencias de Figma.
+
+## Estado del proyecto
+
+Cliente y Admin incorporan el sistema Dark Liquid Glass, iconos Android por flavor y navegación con confirmación de salida. Cliente incluye catálogo, guía de especies y consejos, mapa, clima, mareas, perfil, capturas y reportes. Admin gestiona el contenido y la configuración comercial de WhatsApp.
+
+La estabilización automatizada concluyó con 66 pruebas aprobadas, análisis estático limpio y ambos APK de depuración compilados. Las seis migraciones locales coinciden con el historial alojado de Supabase. La validación física autenticada previa a publicación se detalla por módulo en el [informe de estabilización](docs/estabilizacion.md).
+
+Consulta también la [guía geográfica](docs/modulos_geograficos.md), la [línea base en modo profile](docs/diseno/sistema_visual/medicion_profile.md), la [documentación de arranque y animaciones](docs/diseno/sistema_visual/arranque_y_movimiento.md) y el [inventario de contenido](contenido/laguna_terminos/README.md).
 
 ## Aplicaciones Android
 
@@ -26,16 +34,16 @@ Para ejecutar en Android por USB, guarda un archivo local `.env.android.json` en
 }
 ```
 
-Desde Git Bash, ejecuta este comando en la raíz. Para otro dispositivo, sustituye el identificador por el que muestra `flutter devices`.
+Desde PowerShell, ejecuta estos comandos en la raíz. Si hay varios dispositivos conectados, añade `-d` con el identificador que muestra `flutter devices`.
 
-```bash
-flutter run -d 53K0225829002875 --flavor cliente -t lib/main_cliente.dart --dart-define-from-file=.env.android.json
-flutter run -d 53K0225829002875 --flavor admin -t lib/main_admin.dart --dart-define-from-file=.env.android.json
+```powershell
+flutter run --flavor cliente -t lib/main_cliente.dart --dart-define-from-file=.env.android.json
+flutter run --flavor admin -t lib/main_admin.dart --dart-define-from-file=.env.android.json
 ```
 
 Para generar las APK de depuración en `build/app/outputs/flutter-apk/`:
 
-```bash
+```powershell
 flutter build apk --debug --flavor cliente -t lib/main_cliente.dart --dart-define-from-file=.env.android.json
 flutter build apk --debug --flavor admin -t lib/main_admin.dart --dart-define-from-file=.env.android.json
 ```
@@ -103,19 +111,3 @@ flutter test
 ```
 
 Para verificar en el dispositivo, instala ambas variantes. Inicia sesión en cada una con una cuenta activa del rol correspondiente, reinicia ambas y confirma que conservan sus sesiones. Prueba el acceso con una cuenta cliente en Admin y comprueba el rechazo. Cierra sesión en una app y abre la otra para verificar que su sesión sigue activa. Para probar recuperación, abre el correo en la app que lo solicitó y reiníciala cuando aparezca el formulario. La app debe volver al formulario y mantener cerrados los módulos hasta guardar la contraseña y autenticarse de nuevo.
-
-A new Flutter project.
-
-## Getting Started
-
-This project is a starting point for a Flutter application.
-
-A few resources to get you started if this is your first Flutter project:
-
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
-
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
