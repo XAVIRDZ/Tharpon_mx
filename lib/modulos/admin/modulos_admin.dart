@@ -268,6 +268,7 @@ enum ModuloAdmin {
     if (publicable) 'publicado',
     ...campos.map((campo) => campo.clave),
     ...datosLectura,
+    ?columnaFoto,
   }.join(',');
 }
 

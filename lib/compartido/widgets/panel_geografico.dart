@@ -99,12 +99,15 @@ class ConsultaGeo extends StatelessWidget {
     builder: (context, futuro, _) => FutureBuilder(
       future: futuro,
       builder: (context, estado) {
-        if (estado.connectionState != ConnectionState.done) {
-          return const Text('Consultando…');
+        if (estado.connectionState != ConnectionState.done && !estado.hasData) {
+          return const CargaPez();
         }
         if (estado.hasError) {
           return resumen
-              ? const Text('Información no disponible')
+              ? const EstadoOperacion(
+                  tipo: TipoEstadoOperacion.error,
+                  mensaje: 'Información no disponible',
+                )
               : PanelEstadoApp(
                   tipo:
                       estado.error is ErrorProveedor ||
@@ -126,7 +129,7 @@ class ConsultaGeo extends StatelessWidget {
               key: ValueKey((datos.consultado, datos.desactualizado)),
               datos: datos,
             ),
-            builder(datos),
+            AparicionApp(child: builder(datos)),
           ],
         );
       },
@@ -254,8 +257,9 @@ class _SelectorLocalidadState extends State<_SelectorLocalidad> {
             alAbrir: () => Navigator.pop(context, Localidad.carmen),
           ),
           if (_error case final error?) Text(error),
-          if (estado.connectionState == ConnectionState.waiting)
-            const Text('Buscando…')
+          if (estado.connectionState == ConnectionState.waiting &&
+              !estado.hasData)
+            const CargaPez(etiqueta: 'Buscando localidades…')
           else if (estado.hasError)
             const Text('No se pudo buscar. Vuelve a intentarlo.')
           else if (estado.hasData && estado.requireData.isEmpty)
@@ -279,9 +283,11 @@ class GraficaGeo extends StatelessWidget {
     required this.pasos,
     required this.campo,
     required this.unidad,
+    this.compacta = false,
   });
   final String titulo, campo, unidad;
   final List<PasoGeo> pasos;
+  final bool compacta;
 
   @override
   Widget build(BuildContext context) {
@@ -292,6 +298,25 @@ class GraficaGeo extends StatelessWidget {
     }
     final minimo = presentes.reduce(math.min);
     final maximo = presentes.reduce(math.max);
+    if (compacta) {
+      return Semantics(
+        label:
+            '$titulo, de ${medidaGeo(minimo, unidad, decimales: 1)} '
+            'a ${medidaGeo(maximo, unidad, decimales: 1)}',
+        child: SizedBox(
+          height: 35,
+          width: double.infinity,
+          child: CustomPaint(
+            painter: _TrazoGeo(
+              valores,
+              minimo,
+              maximo,
+              color: const Color(0xff9bddd7),
+            ),
+          ),
+        ),
+      );
+    }
     return TarjetaApp(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -301,9 +326,13 @@ class GraficaGeo extends StatelessWidget {
           Text(
             '${medidaGeo(minimo, unidad, decimales: 1)} – ${medidaGeo(maximo, unidad, decimales: 1)}',
           ),
-          SizedBox(
-            height: 90,
-            child: CustomPaint(painter: _TrazoGeo(valores, minimo, maximo)),
+          _SerieInteractiva(
+            key: ValueKey((campo, pasos.first.hora)),
+            pasos: pasos,
+            valores: valores,
+            minimo: minimo,
+            maximo: maximo,
+            unidad: unidad,
           ),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -318,16 +347,95 @@ class GraficaGeo extends StatelessWidget {
   }
 }
 
-class _TrazoGeo extends CustomPainter {
-  const _TrazoGeo(this.valores, this.minimo, this.maximo);
+class _SerieInteractiva extends StatefulWidget {
+  const _SerieInteractiva({
+    super.key,
+    required this.pasos,
+    required this.valores,
+    required this.minimo,
+    required this.maximo,
+    required this.unidad,
+  });
+
+  final List<PasoGeo> pasos;
   final List<double?> valores;
   final double minimo, maximo;
+  final String unidad;
+
+  @override
+  State<_SerieInteractiva> createState() => _SerieInteractivaState();
+}
+
+class _SerieInteractivaState extends State<_SerieInteractiva> {
+  int _indice = 0;
+
+  @override
+  Widget build(BuildContext context) {
+    final valores = widget.valores;
+    final indice = _indice.clamp(0, valores.length - 1);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SizedBox(
+          height: 122,
+          child: CustomPaint(
+            painter: _TrazoGeo(
+              valores,
+              widget.minimo,
+              widget.maximo,
+              color: const Color(0xffa1ded8),
+              cuadricula: true,
+              seleccionado: indice,
+            ),
+          ),
+        ),
+        if (valores.length > 1)
+          Slider(
+            key: const ValueKey('hora_grafica'),
+            value: indice.toDouble(),
+            max: (valores.length - 1).toDouble(),
+            divisions: valores.length - 1,
+            onChanged: (valor) => setState(() => _indice = valor.round()),
+            semanticFormatterCallback: (valor) =>
+                horaGeo(widget.pasos[valor.round()].hora),
+          ),
+        Text(
+          '${horaGeo(widget.pasos[indice].hora)} · '
+          '${medidaGeo(valores[indice], widget.unidad, decimales: 1)}',
+          textAlign: TextAlign.center,
+        ),
+      ],
+    );
+  }
+}
+
+class _TrazoGeo extends CustomPainter {
+  const _TrazoGeo(
+    this.valores,
+    this.minimo,
+    this.maximo, {
+    this.color = const Color(0xffe0e0e0),
+    this.cuadricula = false,
+    this.seleccionado,
+  });
+  final List<double?> valores;
+  final double minimo, maximo;
+  final Color color;
+  final bool cuadricula;
+  final int? seleccionado;
 
   @override
   void paint(Canvas canvas, Size size) {
+    if (cuadricula) {
+      final guia = Paint()..color = const Color(0x28ffffff);
+      for (final nivel in [0.0, .25, .5, .75, 1.0]) {
+        final y = size.height * nivel;
+        canvas.drawLine(Offset(0, y), Offset(size.width, y), guia);
+      }
+    }
     final rango = maximo - minimo;
     final pintura = Paint()
-      ..color = const Color(0xffe0e0e0)
+      ..color = color
       ..strokeWidth = 2
       ..style = PaintingStyle.stroke;
     Offset? anterior;
@@ -342,13 +450,40 @@ class _TrazoGeo extends CustomPainter {
         size.height * (rango == 0 ? .5 : 1 - (valor - minimo) / rango),
       );
       if (anterior case final previo?) {
+        if (cuadricula) {
+          final area = Path()
+            ..moveTo(previo.dx, size.height)
+            ..lineTo(previo.dx, previo.dy)
+            ..lineTo(punto.dx, punto.dy)
+            ..lineTo(punto.dx, size.height)
+            ..close();
+          canvas.drawPath(
+            area,
+            Paint()
+              ..shader = LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [
+                  color.withValues(alpha: .32),
+                  color.withValues(alpha: 0),
+                ],
+              ).createShader(Offset.zero & size),
+          );
+        }
         canvas.drawLine(previo, punto, pintura);
       }
       canvas.drawCircle(punto, 1.4, pintura);
+      if (i == seleccionado) {
+        canvas.drawCircle(punto, 5, Paint()..color = color);
+      }
       anterior = punto;
     }
   }
 
   @override
-  bool shouldRepaint(_TrazoGeo oldDelegate) => oldDelegate.valores != valores;
+  bool shouldRepaint(_TrazoGeo oldDelegate) =>
+      oldDelegate.valores != valores ||
+      oldDelegate.color != color ||
+      oldDelegate.cuadricula != cuadricula ||
+      oldDelegate.seleccionado != seleccionado;
 }

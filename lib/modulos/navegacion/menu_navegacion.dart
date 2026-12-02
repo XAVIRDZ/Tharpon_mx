@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../compartido/widgets/cristal_app.dart';
 import '../../nucleo/colores_app.dart';
 import '../../nucleo/medidas_app.dart';
 import '../../nucleo/modulo_app.dart';
@@ -10,24 +11,9 @@ Future<Object?> abrirMenuNavegacion(
   BuildContext context, {
   required ModuloApp actual,
   required bool permiteCerrarSesion,
-}) => showGeneralDialog<Object>(
-  context: context,
-  useRootNavigator: false,
-  barrierDismissible: true,
-  barrierLabel: 'Cerrar menú',
-  barrierColor: const Color(0x73000000),
-  transitionDuration: MovimientoApp.duracion(context, MovimientoApp.menu),
-  transitionBuilder: (context, animacion, _, child) => SlideTransition(
-    position: Tween(begin: const Offset(-1, 0), end: Offset.zero).animate(
-      CurvedAnimation(
-        parent: animacion,
-        curve: MovimientoApp.salida,
-        reverseCurve: MovimientoApp.entrada,
-      ),
-    ),
-    child: child,
-  ),
-  pageBuilder: (context, _, _) =>
+}) => abrirPanelLateralCristal<Object>(
+  context,
+  contenido: (_) =>
       _Menu(actual: actual, permiteCerrarSesion: permiteCerrarSesion),
 );
 
@@ -54,14 +40,11 @@ class _Menu extends StatelessWidget {
       alignment: Alignment.centerLeft,
       child: SizedBox(
         width: 278,
-        child: Material(
+        child: SuperficieCristal(
           key: const Key('menu_lateral'),
-          color: ColoresApp.panelNavegacion,
-          clipBehavior: Clip.antiAlias,
-          shape: const RoundedRectangleBorder(
-            borderRadius: BorderRadius.all(Radius.circular(MedidasApp.amplio)),
-            side: BorderSide(color: ColoresApp.bordeTarjetaAcceso),
-          ),
+          radio: MedidasApp.amplio,
+          flotante: true,
+          difuminar: true,
           child: Padding(
             padding: const EdgeInsets.all(MedidasApp.normal),
             child: LayoutBuilder(

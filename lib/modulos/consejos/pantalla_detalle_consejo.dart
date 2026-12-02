@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../compartido/modelos/consejo.dart';
+import '../../compartido/widgets/cristal_app.dart';
 
 class PantallaDetalleConsejo extends StatelessWidget {
   final Consejo consejo;
@@ -10,7 +11,10 @@ class PantallaDetalleConsejo extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(consejo.titulo)),
+      appBar: AppBar(
+        title: Text(consejo.titulo),
+        flexibleSpace: SuperficieCristal.encabezado,
+      ),
 
       body: Padding(
         padding: const EdgeInsets.all(16),

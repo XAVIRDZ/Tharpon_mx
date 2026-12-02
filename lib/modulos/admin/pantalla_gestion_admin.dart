@@ -1,17 +1,23 @@
 import 'dart:async';
 
+import '../../compartido/servicios/limite_consulta.dart';
+
 import 'package:flutter/material.dart';
 
 import '../../compartido/widgets/contenido_cliente.dart';
 import '../../compartido/widgets/controles_app.dart';
 import '../../compartido/widgets/estado_operacion.dart';
+import '../../compartido/widgets/portada_modulo.dart';
 import '../../nucleo/medidas_app.dart';
+import '../../nucleo/colores_app.dart';
+import 'dialogo_admin.dart';
 import 'editor_admin.dart';
 import 'modulos_admin.dart';
 import 'repositorio_admin.dart';
+import 'relaciones_guia_admin.dart';
 import 'vinculos_admin.dart';
 
-enum _AccionRegistro { editar, fotos, especies, eliminar }
+enum _AccionRegistro { editar, fotos, especies, guia, eliminar }
 
 enum _Publicacion {
   todos('Todos', null),
@@ -46,12 +52,14 @@ class _PantallaGestionAdminState extends State<PantallaGestionAdmin> {
   final _eliminando = <String>{};
   late Future<List<FilaAdmin>> _consulta = _consultar();
 
-  Future<List<FilaAdmin>> _consultar() => widget.repo.listar(
-    widget.modulo,
-    pagina: _pagina,
-    busqueda: _busqueda,
-    publicado: _publicacion.valor,
-    estado: _estado,
+  Future<List<FilaAdmin>> _consultar() => consultaAcotada(
+    () => widget.repo.listar(
+      widget.modulo,
+      pagina: _pagina,
+      busqueda: _busqueda,
+      publicado: _publicacion.valor,
+      estado: _estado,
+    ),
   );
 
   Future<void> _recargar() async {
@@ -88,7 +96,7 @@ class _PantallaGestionAdminState extends State<PantallaGestionAdmin> {
       EditorAdmin(modulo: widget.modulo, repo: widget.repo, fila: fila),
     );
     if (guardado == true && mounted) {
-      avisoCliente(context, 'Cambios guardados.');
+      avisoCliente(context, 'Cambios guardados.', exito: true);
       await _recargar();
     }
   }
@@ -97,23 +105,11 @@ class _PantallaGestionAdminState extends State<PantallaGestionAdmin> {
     final id = fila['id'] as String;
     if (!_eliminando.add(id)) return;
     try {
-      final confirmado = await showDialog<bool>(
-        context: context,
-        useRootNavigator: false,
-        builder: (context) => AlertDialog(
-          title: Text('Eliminar ${textoRegistro(widget.modulo, fila)}'),
-          content: Text(widget.modulo.avisoEliminar),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(context, false),
-              child: const Text('Cancelar'),
-            ),
-            FilledButton(
-              onPressed: () => Navigator.pop(context, true),
-              child: const Text('Eliminar'),
-            ),
-          ],
-        ),
+      final confirmado = await confirmarAdmin(
+        context,
+        titulo: 'Eliminar ${textoRegistro(widget.modulo, fila)}',
+        mensaje: widget.modulo.avisoEliminar,
+        accion: 'Eliminar',
       );
       if (confirmado != true || !mounted) return;
       try {
@@ -136,6 +132,11 @@ class _PantallaGestionAdminState extends State<PantallaGestionAdmin> {
         unawaited(_editar(fila));
       case _AccionRegistro.eliminar:
         unawaited(_eliminar(fila));
+      case _AccionRegistro.guia:
+        abrirCliente<void>(
+          context,
+          RelacionesGuiaAdmin(repo: widget.repo, especie: fila),
+        );
       case _AccionRegistro.fotos:
       case _AccionRegistro.especies:
         abrirCliente<void>(
@@ -154,38 +155,112 @@ class _PantallaGestionAdminState extends State<PantallaGestionAdmin> {
     final modulo = widget.modulo;
     final modo = modulo.modo;
     final nombre = textoRegistro(modulo, fila);
-    final subtitulo = switch (modo) {
+    final (estado, simbolo, positivo) = switch (modo) {
       ModoGestion.catalogo =>
-        fila['publicado'] == true ? 'Publicado' : 'Borrador',
-      ModoGestion.reportes => EstadoReporte.etiquetaDe(fila['estado']),
+        fila['publicado'] == true
+            ? ('Publicado', Icons.check_circle_outline, true)
+            : ('Borrador', Icons.edit_note, false),
+      ModoGestion.reportes => (
+        EstadoReporte.etiquetaDe(fila['estado']),
+        Icons.flag_outlined,
+        fila['estado'] == EstadoReporte.resuelto.valor,
+      ),
       ModoGestion.consulta =>
-        '${fila['rol'] == 'admin' ? 'Administrador' : 'Cliente'} · ${fila['activo'] == true ? 'Activo' : 'Inactivo'}',
+        fila['activo'] == true
+            ? ('Activo', Icons.check_circle_outline, true)
+            : ('Inactivo', Icons.remove_circle_outline, false),
     };
-    return Card(
-      margin: const EdgeInsets.only(bottom: 8),
-      child: ListTile(
-        title: Text(nombre),
-        subtitle: Text(subtitulo),
-        onTap: () {
-          if (modo == ModoGestion.consulta) {
-            abrirCliente<void>(
-              context,
-              pantallaCliente(
-                'Usuario',
-                ListaCliente(
-                  children: [
-                    EncabezadoApp(titulo: nombre, descripcion: subtitulo),
-                    Text('Registro: ${fechaLocal(dato(fila, 'creado_en'))}'),
-                  ],
-                ),
-              ),
-            );
-          } else {
+    final detalles = switch (modulo) {
+      ModuloAdmin.productos => [
+        dato(fila, 'marca'),
+        dato(fila, 'modelo'),
+        if (fila['precio'] case final num precio)
+          'MXN ${precio.toStringAsFixed(2)}',
+        if (fila['existencias'] != null) '${fila['existencias']} en existencia',
+      ],
+      ModuloAdmin.promociones => [
+        if (fila['precio_oferta'] case final num precio)
+          'MXN ${precio.toStringAsFixed(2)}',
+        fechaLocal(dato(fila, 'fin')),
+      ],
+      ModuloAdmin.especies => [
+        dato(fila, 'nombre_cientifico'),
+        dato(fila, 'habitat'),
+      ],
+      ModuloAdmin.puntos => [dato(fila, 'latitud'), dato(fila, 'longitud')],
+      ModuloAdmin.consejos => [dato(fila, 'resumen')],
+      ModuloAdmin.usuarios => [
+        fila['rol'] == 'admin' ? 'Administrador' : 'Cliente',
+        fechaLocal(dato(fila, 'creado_en')),
+      ],
+      ModuloAdmin.reportes => [
+        fechaLocal(dato(fila, 'creado_en')),
+        dato(fila, 'descripcion'),
+      ],
+      ModuloAdmin.categorias || ModuloAdmin.categoriasConsejos => [
+        dato(fila, 'descripcion'),
+        if (fila['orden'] != null) "Orden ${fila['orden']}",
+      ],
+    }.where((valor) => valor.isNotEmpty).join(' · ');
+    final distintivo = Chip(
+      avatar: Icon(
+        simbolo,
+        size: 16,
+        color: positivo ? ColoresApp.exito : null,
+      ),
+      label: Text(estado),
+    );
+    return Padding(
+      padding: const EdgeInsets.only(bottom: MedidasApp.pequeno),
+      child: TarjetaApp(
+        relleno: const EdgeInsets.all(MedidasApp.medio),
+        alPulsar: () {
+          if (modo != ModoGestion.consulta) {
             _editar(fila);
+            return;
           }
+          abrirCliente<void>(
+            context,
+            pantallaCliente(
+              'Usuario',
+              ListaCliente(
+                children: [
+                  PortadaModulo(
+                    titulo: nombre,
+                    icono: modulo.icono,
+                    descripcion: detalles,
+                  ),
+                  Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: distintivo,
+                  ),
+                ],
+              ),
+            ),
+          );
         },
-        trailing: modulo.publicable
-            ? PopupMenuButton<_AccionRegistro>(
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: MedidasApp.medio,
+          children: [
+            SelloModulo(icono: modulo.icono),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(nombre, style: Theme.of(context).textTheme.titleMedium),
+                  if (detalles.isNotEmpty)
+                    Text(
+                      detalles,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  distintivo,
+                ],
+              ),
+            ),
+            if (modulo.publicable)
+              PopupMenuButton<_AccionRegistro>(
                 tooltip: 'Acciones del registro',
                 onSelected: (accion) => _accion(accion, fila),
                 itemBuilder: (_) => [
@@ -203,13 +278,20 @@ class _PantallaGestionAdminState extends State<PantallaGestionAdmin> {
                       value: _AccionRegistro.especies,
                       child: Text('Especies asociadas'),
                     ),
+                  if (modulo == ModuloAdmin.especies)
+                    const PopupMenuItem(
+                      value: _AccionRegistro.guia,
+                      child: Text('Consejos y equipo relacionados'),
+                    ),
                   const PopupMenuItem(
                     value: _AccionRegistro.eliminar,
                     child: Text('Eliminar'),
                   ),
                 ],
-              )
-            : const Icon(Icons.chevron_right),
+              ),
+            if (!modulo.publicable) const Icon(Icons.chevron_right),
+          ],
+        ),
       ),
     );
   }
@@ -222,67 +304,94 @@ class _PantallaGestionAdminState extends State<PantallaGestionAdmin> {
       physics: const AlwaysScrollableScrollPhysics(),
       padding: const EdgeInsets.all(MedidasApp.margenPantalla),
       children: [
-        EncabezadoApp(titulo: widget.modulo.titulo),
-        const SizedBox(height: 12),
-        if (widget.modulo.publicable)
-          BotonPrincipal(
-            texto: 'Nuevo registro',
-            icono: Icons.add,
-            alPulsar: _editar,
-          ),
-        const SizedBox(height: 10),
-        TextField(
-          onChanged: _buscar,
-          decoration: const InputDecoration(
-            labelText: 'Buscar por nombre',
-            prefixIcon: Icon(Icons.search),
+        PortadaModulo(
+          titulo: widget.modulo.titulo,
+          icono: widget.modulo.icono,
+          descripcion: switch (widget.modulo) {
+            ModuloAdmin.productos => 'Inventario, precios y fotografías',
+            ModuloAdmin.categorias => 'Organización del catálogo de equipo',
+            ModuloAdmin.promociones => 'Ofertas y vigencia',
+            ModuloAdmin.especies => 'Fichas de peces y hábitats',
+            ModuloAdmin.puntos => 'Ubicaciones y especies asociadas',
+            ModuloAdmin.consejos => 'Guías y técnicas de pesca',
+            ModuloAdmin.categoriasConsejos => 'Temas para organizar las guías',
+            ModuloAdmin.reportes => 'Seguimiento y respuesta',
+            ModuloAdmin.usuarios => 'Perfiles y estado de cuenta',
+          },
+          foto: switch (widget.modulo) {
+            ModuloAdmin.productos => 'assets/inicio/canas-carretes.jpg',
+            ModuloAdmin.promociones => 'assets/inicio/senuelos-accesorios.jpg',
+            _ => null,
+          },
+          accion: widget.modulo.publicable
+              ? BotonPrincipal(
+                  texto: 'Nuevo registro',
+                  icono: Icons.add,
+                  alPulsar: _editar,
+                )
+              : null,
+        ),
+        const SizedBox(height: MedidasApp.normal),
+        TarjetaApp(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: MedidasApp.medio,
+            children: [
+              Text(
+                'Buscar y filtrar',
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
+              TextField(
+                onChanged: _buscar,
+                decoration: const InputDecoration(
+                  labelText: 'Buscar por nombre',
+                  prefixIcon: Icon(Icons.search),
+                ),
+              ),
+              if (widget.modulo.publicable)
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 4,
+                  children: [
+                    for (final valor in _Publicacion.values)
+                      ChoiceChip(
+                        label: Text(valor.texto),
+                        selected: _publicacion == valor,
+                        onSelected: (_) => setState(() {
+                          _publicacion = valor;
+                          _pagina = 0;
+                          _consulta = _consultar();
+                        }),
+                      ),
+                  ],
+                ),
+              if (widget.modulo == ModuloAdmin.reportes)
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 4,
+                  children: [
+                    for (final estado in [null, ...EstadoReporte.values])
+                      ChoiceChip(
+                        label: Text(estado?.etiqueta ?? 'Todos'),
+                        selected: _estado == estado,
+                        onSelected: (_) => setState(() {
+                          _estado = estado;
+                          _pagina = 0;
+                          _consulta = _consultar();
+                        }),
+                      ),
+                  ],
+                ),
+            ],
           ),
         ),
-        const SizedBox(height: 10),
-        if (widget.modulo.publicable)
-          DropdownButtonFormField<_Publicacion>(
-            initialValue: _publicacion,
-            decoration: const InputDecoration(labelText: 'Publicación'),
-            items: [
-              for (final valor in _Publicacion.values)
-                DropdownMenuItem(value: valor, child: Text(valor.texto)),
-            ],
-            onChanged: (valor) {
-              if (valor == null) return;
-              setState(() {
-                _publicacion = valor;
-                _pagina = 0;
-                _consulta = _consultar();
-              });
-            },
-          ),
-        const SizedBox(height: 10),
-        if (widget.modulo == ModuloAdmin.reportes)
-          DropdownButtonFormField<EstadoReporte>(
-            initialValue: _estado,
-            decoration: const InputDecoration(labelText: 'Estado del reporte'),
-            items: [
-              const DropdownMenuItem(child: Text('Todos')),
-              for (final estado in EstadoReporte.values)
-                DropdownMenuItem(value: estado, child: Text(estado.etiqueta)),
-            ],
-            onChanged: (estado) {
-              setState(() {
-                _estado = estado;
-                _pagina = 0;
-                _consulta = _consultar();
-              });
-            },
-          ),
-        if (widget.modulo == ModuloAdmin.reportes) const SizedBox(height: 10),
+        const SizedBox(height: MedidasApp.normal),
         FutureBuilder<List<FilaAdmin>>(
           future: _consulta,
           builder: (context, estado) {
-            if (estado.connectionState != ConnectionState.done) {
-              return const EstadoOperacion(
-                tipo: TipoEstadoOperacion.carga,
-                mensaje: 'Cargando registros…',
-              );
+            if (estado.connectionState != ConnectionState.done &&
+                !estado.hasData) {
+              return const CargaPez();
             }
             if (estado.hasError) {
               return PanelEstadoApp(

@@ -1,11 +1,17 @@
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 
 import '../../compartido/widgets/contenido_cliente.dart';
 import '../../compartido/widgets/controles_app.dart';
 import '../../compartido/widgets/estado_operacion.dart';
-import '../../nucleo/colores_app.dart';
+import '../../compartido/widgets/portada_modulo.dart';
+import '../../nucleo/medidas_app.dart';
+import '../mapa/pantalla_mapa.dart' show validarPublicacionMapa;
 import 'modulos_admin.dart';
 import 'repositorio_admin.dart';
+import 'vinculos_admin.dart';
+import '../../compartido/widgets/retroceso_app.dart';
 
 class EditorAdmin extends StatefulWidget {
   const EditorAdmin({
@@ -26,8 +32,93 @@ class EditorAdmin extends StatefulWidget {
 class _EditorAdminState extends State<EditorAdmin> {
   final _formulario = GlobalKey<FormState>();
   final _valores = <String, Object?>{};
+  final _editados = <String>{};
+
+  void _cambio(CampoGestion campo, String? valor) {
+    final distinto = (valor ?? '') != (_inicial(campo) ?? '');
+    if (distinto == _editados.contains(campo.clave)) return;
+    setState(() {
+      if (distinto) {
+        _editados.add(campo.clave);
+      } else {
+        _editados.remove(campo.clave);
+      }
+    });
+  }
+
   bool _ocupado = false;
   String? _error;
+  Uint8List? _foto;
+  bool _seleccionando = false;
+  bool _transferida = false;
+  late final _catalogo = widget.repo.catalogoVisual();
+
+  Future<void> _elegirFoto() async {
+    setState(() {
+      _seleccionando = true;
+      _error = null;
+    });
+    try {
+      final foto = await seleccionarFotografia();
+      if (mounted && foto != null) setState(() => _foto = foto);
+    } catch (error) {
+      if (mounted) {
+        setState(
+          () => _error = error is FormatException
+              ? error.message
+              : 'No se pudo abrir la galería. Vuelve a intentarlo.',
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _seleccionando = false);
+    }
+  }
+
+  Widget _fotografia(String columna) {
+    final anterior = widget.fila?[columna] as String?;
+    return TarjetaApp(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: MedidasApp.medio,
+        children: [
+          const EncabezadoApp(titulo: 'Fotografía principal'),
+          if (_foto != null || (anterior?.isNotEmpty ?? false))
+            ClipRRect(
+              borderRadius: BorderRadius.circular(MedidasApp.radioControl),
+              child: SizedBox(
+                height: 150,
+                child: switch (_foto) {
+                  final foto? => Image.memory(
+                    foto,
+                    fit: BoxFit.cover,
+                    errorBuilder: (_, _, _) => const Center(
+                      child: Text('No se pudo previsualizar la imagen.'),
+                    ),
+                  ),
+                  null => FotoCliente(repo: _catalogo, ruta: anterior!),
+                },
+              ),
+            ),
+          OutlinedButton.icon(
+            onPressed: _ocupado || _seleccionando ? null : _elegirFoto,
+            icon: const Icon(Icons.add_photo_alternate_outlined),
+            label: Text(
+              _foto != null || anterior != null
+                  ? 'Cambiar fotografía'
+                  : 'Seleccionar fotografía',
+            ),
+          ),
+          if (_foto != null)
+            TextButton(
+              onPressed: _ocupado || _seleccionando
+                  ? null
+                  : () => setState(() => _foto = null),
+              child: const Text('Cancelar selección'),
+            ),
+        ],
+      ),
+    );
+  }
 
   static final _precio = RegExp(r'^\d{1,10}([.,]\d{1,2})?$');
   static final _fecha = RegExp(r'^\d{4}-\d{2}-\d{2} \d{2}:\d{2}$');
@@ -98,8 +189,16 @@ class _EditorAdminState extends State<EditorAdmin> {
 
   Future<void> _guardar({bool? publicar}) async {
     final formulario = _formulario.currentState!;
-    if (_ocupado || !formulario.validate()) return;
+    if (_ocupado || _seleccionando || !formulario.validate()) return;
     formulario.save();
+    if (widget.modulo == ModuloAdmin.puntos &&
+        (publicar ?? widget.fila?['publicado']) == true) {
+      final error = validarPublicacionMapa(_valores);
+      if (error != null) {
+        setState(() => _error = error);
+        return;
+      }
+    }
     if (widget.modulo == ModuloAdmin.promociones &&
         !DateTime.parse(_valores['fin'] as String)
             .isAfter(DateTime.parse(_valores['inicio'] as String))) {
@@ -109,12 +208,25 @@ class _EditorAdminState extends State<EditorAdmin> {
     setState(() {
       _error = null;
       _ocupado = true;
+      _transferida = false;
     });
     try {
-      await widget.repo.guardar(widget.modulo, {
-        ..._valores,
-        'publicado': ?publicar,
-      }, id: widget.fila?['id'] as String?);
+      final datos = {..._valores, 'publicado': ?publicar};
+      final id = widget.fila?['id'] as String?;
+      if (_foto case final foto?) {
+        await widget.repo.guardarConFoto(
+          widget.modulo,
+          datos,
+          foto,
+          id: id,
+          fotoAnterior: widget.fila?[widget.modulo.columnaFoto] as String?,
+          alTransferir: () {
+            if (mounted) setState(() => _transferida = true);
+          },
+        );
+      } else {
+        await widget.repo.guardar(widget.modulo, datos, id: id);
+      }
       if (mounted) Navigator.of(context).pop(true);
     } catch (error) {
       if (mounted) {
@@ -150,7 +262,9 @@ class _EditorAdminState extends State<EditorAdmin> {
               child: Text(value, overflow: TextOverflow.ellipsis),
             ),
         ],
-        onChanged: _ocupado || elementos.isEmpty ? null : (_) {},
+        onChanged: _ocupado || elementos.isEmpty
+            ? null
+            : (valor) => _cambio(campo, valor),
         validator: (valor) => _validar(campo, valor),
         onSaved: (valor) => _valores[campo.clave] = valor,
       );
@@ -158,6 +272,7 @@ class _EditorAdminState extends State<EditorAdmin> {
     return TextFormField(
       initialValue: inicial,
       enabled: !_ocupado,
+      onChanged: (valor) => _cambio(campo, valor),
       maxLines: campo.tipo == TipoCampoAdmin.largo ? 4 : 1,
       keyboardType: switch (campo.tipo) {
         TipoCampoAdmin.entero => const TextInputType.numberWithOptions(
@@ -176,7 +291,6 @@ class _EditorAdminState extends State<EditorAdmin> {
         hintText: campo.tipo == TipoCampoAdmin.fecha
             ? 'AAAA-MM-DD HH:MM (hora local)'
             : null,
-        fillColor: ColoresApp.tarjeta,
       ),
       validator: (valor) => _validar(campo, valor),
       onSaved: (valor) => _valores[campo.clave] = _convertir(campo, valor),
@@ -187,20 +301,72 @@ class _EditorAdminState extends State<EditorAdmin> {
     final fila = widget.fila;
     final disponible = referencia == null || opciones.isNotEmpty;
     final modulo = widget.modulo;
-    return PopScope(
-      canPop: !_ocupado,
+    final grupos = switch (modulo) {
+      ModuloAdmin.productos => [
+        (
+          'Identidad del producto',
+          ['nombre', 'categoria_id', 'marca', 'modelo', 'sku'],
+        ),
+        ('Precio e inventario', ['precio', 'existencias']),
+        ('Descripción', ['descripcion']),
+      ],
+      ModuloAdmin.promociones => [
+        ('Oferta', ['titulo', 'producto_id', 'precio_oferta']),
+        ('Vigencia y orden', ['inicio', 'fin', 'orden']),
+      ],
+      ModuloAdmin.especies => [
+        ('Identificación', ['nombre', 'nombre_cientifico']),
+        (
+          'Hábitat y recomendaciones',
+          ['habitat', 'descripcion', 'recomendaciones'],
+        ),
+      ],
+      ModuloAdmin.puntos => [
+        ('Punto de pesca', ['nombre', 'descripcion']),
+        ('Coordenadas', ['latitud', 'longitud']),
+      ],
+      ModuloAdmin.consejos => [
+        ('Clasificación', ['titulo', 'categoria_id']),
+        ('Contenido del consejo', ['resumen', 'contenido']),
+      ],
+      ModuloAdmin.reportes => [
+        ('Respuesta y estado', ['estado', 'respuesta']),
+      ],
+      _ => [
+        (modulo.titulo, modulo.campos.map((campo) => campo.clave).toList()),
+      ],
+    };
+    return ProtegerEdicion(
+      cambios: _editados.isNotEmpty || _foto != null,
+      ocupado: _ocupado || _seleccionando,
       child: Form(
         key: _formulario,
         child: ListaCliente(
           children: [
-            if (modulo == ModuloAdmin.reportes && fila != null) ...[
-              EncabezadoApp(
-                titulo: textoRegistro(modulo, fila),
-                descripcion: fechaLocal(dato(fila, 'creado_en')),
+            PortadaModulo(
+              titulo: fila == null
+                  ? 'Nuevo registro'
+                  : textoRegistro(modulo, fila),
+              icono: modulo.icono,
+              descripcion: modulo == ModuloAdmin.reportes && fila != null
+                  ? fechaLocal(dato(fila, 'creado_en'))
+                  : modulo.titulo,
+            ),
+            if (modulo == ModuloAdmin.reportes && fila != null)
+              TarjetaApp(child: TextoResumen(dato(fila, 'descripcion'))),
+            for (final (titulo, claves) in grupos)
+              TarjetaApp(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: MedidasApp.medio,
+                  children: [
+                    EncabezadoApp(titulo: titulo),
+                    for (final campo in modulo.campos)
+                      if (claves.contains(campo.clave)) _campo(campo, opciones),
+                  ],
+                ),
               ),
-              Text(dato(fila, 'descripcion')),
-            ],
-            for (final campo in modulo.campos) _campo(campo, opciones),
+            if (modulo.columnaFoto case final columna?) _fotografia(columna),
             if (!disponible)
               const EstadoOperacion(
                 tipo: TipoEstadoOperacion.vacio,
@@ -208,14 +374,21 @@ class _EditorAdminState extends State<EditorAdmin> {
               ),
             if (_error case final error?)
               EstadoOperacion(tipo: TipoEstadoOperacion.error, mensaje: error),
-            if (_ocupado)
-              const LinearProgressIndicator()
+            if (_ocupado && _foto != null)
+              ProgresoImagenCristal(transferida: _transferida)
+            else if (_ocupado || _seleccionando)
+              CargaPez(
+                etiqueta: _seleccionando
+                    ? 'Abriendo galería…'
+                    : 'Guardando registro…',
+              )
             else if (modulo.publicable)
               OverflowBar(
                 spacing: 8,
                 children: [
                   BotonPrincipal(
                     texto: 'Publicar',
+                    icono: Icons.publish_rounded,
                     alPulsar: disponible
                         ? () => _guardar(publicar: true)
                         : null,
@@ -230,6 +403,21 @@ class _EditorAdminState extends State<EditorAdmin> {
               )
             else
               BotonPrincipal(texto: 'Guardar respuesta', alPulsar: _guardar),
+            if (fila != null && modulo == ModuloAdmin.productos)
+              FichaCliente(
+                titulo: 'Fotografías',
+                icono: Icons.photo_library_outlined,
+                alAbrir: _ocupado
+                    ? null
+                    : () => abrirCliente<void>(
+                        context,
+                        VinculosAdmin(
+                          repo: widget.repo,
+                          modulo: modulo,
+                          fila: fila,
+                        ),
+                      ),
+              ),
           ],
         ),
       ),

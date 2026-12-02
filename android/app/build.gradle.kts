@@ -36,7 +36,7 @@ android {
             applicationIdSuffix = ".admin"
             manifestPlaceholders["appLabel"] = "Tharpon MX Admin"
             manifestPlaceholders["authScheme"] = "tharponmx-admin"
-            manifestPlaceholders["appIcon"] = "@drawable/ic_launcher_admin"
+            manifestPlaceholders["appIcon"] = "@mipmap/ic_launcher"
         }
     }
 

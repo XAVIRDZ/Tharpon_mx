@@ -24,6 +24,7 @@
         Icono de la aplicación en Android.
     -->
     <application
+        android:enableOnBackInvokedCallback="true"
         android:label="${appLabel}"
         android:name="${applicationName}"
         android:icon="${appIcon}">

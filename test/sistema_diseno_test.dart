@@ -33,8 +33,8 @@ void main() {
     final context = tester.element(find.byType(TarjetaApp));
     final tema = Theme.of(context);
     expect(tema.brightness, Brightness.dark);
-    expect(tema.scaffoldBackgroundColor, ColoresApp.fondo);
-    expect(tema.cardTheme.color, ColoresApp.tarjeta);
+    expect(tema.scaffoldBackgroundColor, Colors.transparent);
+    expect(tema.cardTheme.color, TemaApp.superficieCristal);
     expect(tema.textTheme.bodyMedium?.fontFamily, 'Inter');
     await tester.tap(find.text('Aceptar'));
     expect(pulsaciones, 1);
@@ -108,7 +108,8 @@ void main() {
       ),
     );
     expect(find.byType(CircularProgressIndicator), findsNothing);
-    expect(find.byIcon(Icons.hourglass_empty), findsOneWidget);
-    expect(find.text('Cargando…'), findsOneWidget);
+    expect(find.byType(CargaPez), findsOneWidget);
+    expect(tester.binding.transientCallbackCount, 0);
+    expect(find.bySemanticsLabel('Cargando…'), findsOneWidget);
   });
 }

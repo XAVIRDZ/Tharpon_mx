@@ -5,6 +5,8 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'compartido/servicios/almacen_sesion.dart';
 import 'compartido/servicios/servicio_autenticacion.dart';
+import 'compartido/widgets/cristal_app.dart';
+import 'compartido/widgets/estado_operacion.dart';
 import 'modulos/autenticacion/control_acceso.dart';
 import 'modulos/autenticacion/pantalla_login.dart';
 import 'modulos/inicio/pantalla_bienvenida.dart';
@@ -44,6 +46,7 @@ void iniciarApp(RolPerfil variante) {
       variante: variante,
       inicializacion: _inicializar(url, clave, uri, retornoWeb, variante),
       conectarDatos: true,
+      animarFondo: true,
     ),
   );
 }
@@ -126,6 +129,7 @@ class TarponMX extends StatelessWidget {
     this.errorInicio,
     this.inicializacion,
     this.conectarDatos = false,
+    this.animarFondo = false,
   });
 
   final RolPerfil variante;
@@ -133,6 +137,7 @@ class TarponMX extends StatelessWidget {
   final String? errorInicio;
   final Future<ServicioAutenticacion>? inicializacion;
   final bool conectarDatos;
+  final bool animarFondo;
 
   @override
   Widget build(BuildContext context) {
@@ -141,27 +146,27 @@ class TarponMX extends StatelessWidget {
       title: variante == RolPerfil.admin ? 'Tharpon MX Admin' : 'Tharpon MX',
       debugShowCheckedModeBanner: false,
       theme: TemaApp.oscuro,
+      darkTheme: TemaApp.oscuro,
+      highContrastDarkTheme: TemaApp.oscuroAltoContraste,
+      themeMode: ThemeMode.dark,
+      builder: (_, child) => FondoCristal(animar: animarFondo, child: child!),
       home: inicializacion != null
           ? FutureBuilder<ServicioAutenticacion>(
               future: inicializacion,
               builder: (context, resultado) {
-                if (resultado.hasError) {
-                  return const PantallaEstadoAcceso(
-                    mensaje: 'No se pudo iniciar la autenticación. Reinicia la aplicación.',
-                  );
-                }
-                if (resultado.data case final servicio?) {
-                  return ControlAcceso(
-                    variante: variante,
-                    servicio: servicio,
-                    cliente: conectarDatos ? Supabase.instance.client : null,
-                  );
-                }
-                return variante == RolPerfil.admin
-                    ? const PantallaEstadoAcceso(
-                        mensaje: 'Iniciando Tharpon MX Admin…',
-                      )
-                    : const PantallaBienvenida();
+                return TransicionEstado(
+                  child: switch (resultado) {
+                    AsyncSnapshot(hasError: true) => const PantallaEstadoAcceso(
+                      mensaje: 'No se pudo iniciar la autenticación. Reinicia la aplicación.',
+                    ),
+                    AsyncSnapshot(data: final servicio?) => ControlAcceso(
+                      variante: variante,
+                      servicio: servicio,
+                      cliente: conectarDatos ? Supabase.instance.client : null,
+                    ),
+                    _ => PantallaBienvenida(admin: variante == RolPerfil.admin),
+                  },
+                );
               },
             )
           : autenticacion == null

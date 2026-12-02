@@ -3,6 +3,7 @@ import 'dart:typed_data';
 
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../../compartido/modelos/relacion_guia.dart';
 import '../../compartido/servicios/repositorio_cliente.dart';
 
 import 'modulos_admin.dart';
@@ -97,17 +98,50 @@ class RepositorioAdmin {
   }
 
   Future<List<FilaAdmin>> opciones(ReferenciaAdmin referencia) async {
+    return _opciones(referencia.tabla, 'nombre');
+  }
+
+  Future<List<FilaAdmin>> opcionesGuia(RelacionGuia tipo) => switch (tipo) {
+    RelacionGuia.consejos => _opciones('consejos', 'titulo'),
+    RelacionGuia.equipo => opciones(ReferenciaAdmin.categoriasProducto),
+  };
+
+  Future<List<FilaAdmin>> _opciones(String tabla, String nombre) async {
     final opciones = <FilaAdmin>[];
     const bloque = 100;
     while (true) {
       final filas = await _cliente
-          .from(referencia.tabla)
-          .select('id,nombre')
-          .order('nombre', ascending: true)
+          .from(tabla)
+          .select(nombre == 'nombre' ? 'id,nombre' : 'id,nombre:$nombre')
+          .order(nombre, ascending: true)
           .order('id', ascending: true)
           .range(opciones.length, opciones.length + bloque - 1);
       opciones.addAll(filas);
       if (filas.length < bloque) return opciones;
+    }
+  }
+
+  Future<Set<String>?> relacionesGuia(String especieId, RelacionGuia tipo) =>
+      catalogoVisual().idsRelacionGuia(especieId, tipo);
+
+  Future<void> guardarRelacionGuia(
+    String especieId,
+    RelacionGuia tipo,
+    String destino,
+    bool asociar,
+  ) async {
+    final tabla = _cliente.from(tipo.tabla);
+    if (asociar) {
+      await tabla.upsert(
+        {'especie_id': especieId, tipo.columna: destino},
+        onConflict: 'especie_id,${tipo.columna}',
+        ignoreDuplicates: true,
+      );
+    } else {
+      await tabla
+          .delete()
+          .eq('especie_id', especieId)
+          .eq(tipo.columna, destino);
     }
   }
 
@@ -174,29 +208,14 @@ class RepositorioAdmin {
   Future<void> adjuntarFoto(
     ModuloAdmin modulo,
     String id,
-    Uint8List imagen,
-  ) async {
-    final formato = formatoFoto(imagen);
-    if (formato == null) {
-      throw const FormatException('Selecciona JPG, PNG o WebP de hasta 5 MB.');
-    }
+    Uint8List imagen, {
+    void Function()? alTransferir,
+  }) async {
     final columna = modulo.columnaFoto;
     if (modulo != ModuloAdmin.productos && columna == null) {
       throw StateError('Este módulo no admite fotografías.');
     }
-    final random = Random.secure();
-    final nombre = List.generate(
-      16,
-      (_) => random.nextInt(256).toRadixString(16).padLeft(2, '0'),
-    ).join();
-    final ruta = 'admin/${modulo.tabla}/$id/$nombre.$formato';
-    final bucket = _cliente.storage.from('catalogo');
-    await bucket.uploadBinary(
-      ruta,
-      imagen,
-      fileOptions: FileOptions(contentType: 'image/$formato'),
-    );
-    try {
+    await _conFotoCatalogo(modulo, id, imagen, (ruta) async {
       if (columna == null) {
         await _cliente
             .from('imagenes_productos')
@@ -206,16 +225,92 @@ class RepositorioAdmin {
       } else {
         await guardar(modulo, {columna: ruta}, id: id);
       }
+    }, alTransferir: alTransferir);
+  }
+
+  Future<void> guardarConFoto(
+    ModuloAdmin modulo,
+    FilaAdmin datos,
+    Uint8List imagen, {
+    String? id,
+    String? fotoAnterior,
+    void Function()? alTransferir,
+  }) async {
+    final columna = modulo.columnaFoto;
+    if (columna == null) {
+      throw StateError('Este módulo no admite fotografía principal.');
+    }
+    final azar = _hexFoto();
+    final identificador =
+        id ??
+        '${azar.substring(0, 8)}-${azar.substring(8, 12)}-4${azar.substring(13, 16)}-8${azar.substring(17, 20)}-${azar.substring(20)}';
+    await _conFotoCatalogo(modulo, identificador, imagen, (ruta) async {
+      final campos = {...datos, columna: ruta};
+      if (id == null) {
+        await guardar(modulo, {...campos, 'id': identificador});
+      } else {
+        final consulta = _cliente
+            .from(modulo.tabla)
+            .update(campos)
+            .eq('id', id);
+        await (fotoAnterior == null
+                ? consulta.isFilter(columna, null)
+                : consulta.eq(columna, fotoAnterior))
+            .select('id')
+            .single();
+      }
+    }, alTransferir: alTransferir);
+  }
+
+  String _hexFoto() {
+    final random = Random.secure();
+    return List.generate(
+      16,
+      (_) => random.nextInt(256).toRadixString(16).padLeft(2, '0'),
+    ).join();
+  }
+
+  Future<void> _conFotoCatalogo(
+    ModuloAdmin modulo,
+    String id,
+    Uint8List imagen,
+    Future<void> Function(String ruta) guardarRuta, {
+    void Function()? alTransferir,
+  }) async {
+    final formato = formatoFoto(imagen);
+    if (formato == null) {
+      throw const FormatException('Selecciona JPG, PNG o WebP de hasta 5 MB.');
+    }
+    final nombre = _hexFoto();
+    final ruta = 'admin/${modulo.tabla}/$id/$nombre.$formato';
+    final bucket = _cliente.storage.from('catalogo');
+    Future<void> limpiarNueva() async {
+      try {
+        await bucket.remove([ruta]);
+      } catch (_) {
+        // La limpieza no sustituye el fallo original.
+      }
+    }
+
+    try {
+      await bucket.uploadBinary(
+        ruta,
+        imagen,
+        fileOptions: FileOptions(contentType: 'image/$formato'),
+      );
+    } on Exception {
+      await limpiarNueva();
+      rethrow;
+    }
+    alTransferir?.call();
+    try {
+      await guardarRuta(ruta);
     } on PostgrestException catch (error) {
       // Se limpia solo si el servidor confirmó el rechazo de la escritura.
       final codigo = error.code ?? '';
       if (codigo == 'PGRST116' ||
           RegExp(r'^(22|23|42)[A-Z0-9]{3}$').hasMatch(codigo)) {
-        try {
-          await bucket.remove([ruta]);
-        } on StorageException {
-          // Conserva el error original si la sesión ya no puede borrar el archivo.
-        }
+        await limpiarNueva();
       }
       rethrow;
     }
@@ -288,6 +383,14 @@ String textoRegistro(ModuloAdmin modulo, FilaAdmin fila) {
 
 String mensajeGestion(Object error) => switch (error) {
   FormatException(message: final mensaje) => mensaje,
+  StorageException(statusCode: '403' || '401') =>
+    'Tu sesión no tiene permiso para subir la fotografía.',
+  StorageException(statusCode: '413') =>
+    'La fotografía supera el límite de 5 MB.',
+  StorageException(statusCode: '415') =>
+    'El formato de la fotografía no es compatible.',
+  StorageException() =>
+    'No se pudo subir la fotografía. Revisa tu conexión y vuelve a intentarlo.',
   PostgrestException(code: '23503') =>
     'El registro tiene elementos asociados o la referencia ya no existe.',
   PostgrestException(code: '23505') =>

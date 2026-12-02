@@ -4,6 +4,7 @@ import '../../compartido/servicios/repositorio_cliente.dart';
 import '../../compartido/widgets/contenido_cliente.dart';
 import '../../compartido/widgets/controles_app.dart';
 import '../../compartido/widgets/estado_operacion.dart';
+import '../../compartido/widgets/portada_modulo.dart';
 
 class PantallaCapturas extends StatelessWidget {
   const PantallaCapturas({super.key, required this.repo});
@@ -60,7 +61,7 @@ class _PantallaArchivoState extends State<PantallaArchivo> {
                 lineas: 5,
               ),
             ],
-            guardar: (campos, _) => _reportes
+            guardar: (campos, _, _) => _reportes
                 ? repo.crearReporte(campos[0], campos[1])
                 : repo.guardarNota(campos[0], campos[1], id: id),
           );
@@ -95,7 +96,13 @@ class _PantallaArchivoState extends State<PantallaArchivo> {
         _titulo(fila),
         ListaCliente(
           children: [
-            if (fecha.isNotEmpty) Text(fecha),
+            PortadaModulo(
+              titulo: _titulo(fila),
+              descripcion: fecha,
+              icono: _capturas
+                  ? Icons.set_meal_outlined
+                  : (_reportes ? Icons.flag_outlined : Icons.notes_outlined),
+            ),
             if (foto != null)
               SizedBox(
                 height: 230,
@@ -116,11 +123,12 @@ class _PantallaArchivoState extends State<PantallaArchivo> {
                   FichaCliente(titulo: etiqueta, subtitulo: dato(fila, campo)),
             ] else if (_reportes) ...[
               _EstadoReporte(estado: dato(fila, 'estado')),
-              Text(dato(fila, 'descripcion')),
+              const EncabezadoApp(titulo: 'Descripción'),
+              TarjetaApp(child: TextoResumen(dato(fila, 'descripcion'))),
               if (dato(fila, 'respuesta').isNotEmpty)
-                FichaCliente(
+                ApartadoCliente(
                   titulo: 'Respuesta administrativa',
-                  subtitulo: dato(fila, 'respuesta'),
+                  children: [SelectableText(dato(fila, 'respuesta'))],
                 ),
             ] else
               Text(dato(fila, 'contenido')),
@@ -148,16 +156,27 @@ class _PantallaArchivoState extends State<PantallaArchivo> {
         return ListaCliente(
           actualizar: recargar,
           children: [
-            BotonPrincipal(
-              texto: _capturas
-                  ? 'Registrar nueva captura'
-                  : (_reportes ? 'Crear reporte' : 'Nueva nota'),
-              alPulsar: () => _editar(null, recargar),
-              icono: Icons.add,
+            PortadaModulo(
+              titulo: _capturas
+                  ? 'Archivo de capturas'
+                  : (_reportes ? 'Seguimiento de reportes' : 'Notas de pesca'),
+              icono: _capturas
+                  ? Icons.set_meal_outlined
+                  : (_reportes ? Icons.flag_outlined : Icons.notes_outlined),
+              accion: BotonPrincipal(
+                texto: _capturas
+                    ? 'Registrar nueva captura'
+                    : (_reportes ? 'Crear reporte' : 'Nueva nota'),
+                alPulsar: () => _editar(null, recargar),
+                icono: Icons.add,
+              ),
             ),
             TextField(
               onChanged: (valor) => setState(() => _busqueda = valor),
-              decoration: const InputDecoration(labelText: 'Buscar'),
+              decoration: const InputDecoration(
+                labelText: 'Buscar',
+                prefixIcon: Icon(Icons.search),
+              ),
             ),
             Row(
               children: [
@@ -188,31 +207,58 @@ class _PantallaArchivoState extends State<PantallaArchivo> {
                     : 'No hay coincidencias.',
               ),
             for (final fila in filas)
-              FichaCliente(
-                titulo: _titulo(fila),
-                subtitulo: fechaLocal(dato(fila, widget.tipo.fecha)),
-                alAbrir: () => _detalle(fila),
-                accion: _reportes
-                    ? _EstadoReporte(estado: dato(fila, 'estado'))
-                    : PopupMenuButton<String>(
-                        tooltip: 'Opciones',
-                        onSelected: (opcion) => opcion == 'editar'
-                            ? _editar(fila, recargar)
-                            : _borrar(fila, recargar),
-                        itemBuilder: (_) => const [
-                          PopupMenuItem(value: 'editar', child: Text('Editar')),
-                          PopupMenuItem(
-                            value: 'borrar',
-                            child: Text('Eliminar'),
-                          ),
-                        ],
-                      ),
-              ),
+              if (_capturas)
+                TarjetaVisualCliente(
+                  key: ValueKey(fila['id']),
+                  titulo: _titulo(fila),
+                  icono: Icons.set_meal_outlined,
+                  foto: _fotoCaptura(fila),
+                  subtitulo: [
+                    fechaLocal(dato(fila, widget.tipo.fecha)),
+                    dato(fila, 'lugar'),
+                  ].where((dato) => dato.isNotEmpty).join(' · '),
+                  alAbrir: () => _detalle(fila),
+                  accion: _opciones(fila, recargar),
+                  alturaFoto: 174,
+                )
+              else
+                FichaCliente(
+                  titulo: _titulo(fila),
+                  icono: _capturas
+                      ? Icons.set_meal_outlined
+                      : (_reportes
+                            ? Icons.flag_outlined
+                            : Icons.notes_outlined),
+                  subtitulo: fechaLocal(dato(fila, widget.tipo.fecha)),
+                  alAbrir: () => _detalle(fila),
+                  accion: _reportes
+                      ? _EstadoReporte(estado: dato(fila, 'estado'))
+                      : _opciones(fila, recargar),
+                ),
           ],
         );
       },
     ),
   );
+
+  Widget? _fotoCaptura(FilaCliente fila) {
+    final ruta = dato(fila, 'foto_path');
+    return ruta.isEmpty
+        ? null
+        : FotoCliente(repo: widget.repo, ruta: ruta, personal: true);
+  }
+
+  Widget _opciones(FilaCliente fila, VoidCallback recargar) =>
+      PopupMenuButton<String>(
+        tooltip: 'Opciones',
+        onSelected: (opcion) => opcion == 'editar'
+            ? _editar(fila, recargar)
+            : _borrar(fila, recargar),
+        itemBuilder: (_) => const [
+          PopupMenuItem(value: 'editar', child: Text('Editar')),
+          PopupMenuItem(value: 'borrar', child: Text('Eliminar')),
+        ],
+      );
 }
 
 class _EstadoReporte extends StatelessWidget {
@@ -258,6 +304,7 @@ class _EditorCapturaState extends State<_EditorCaptura> {
       DateTime.tryParse(dato(widget.fila, 'fecha'))?.toLocal() ??
       DateTime.now();
   late String? _especieId = widget.fila['especie_id'] as String?;
+  late final DateTime _fechaInicial = _fecha;
   late Future<List<FilaCliente>> _especies = widget.repo.especies();
 
   Future<void> _cambiarFecha() async {
@@ -275,6 +322,8 @@ class _EditorCapturaState extends State<_EditorCaptura> {
   Widget build(BuildContext context) => EditorCliente(
     titulo: widget.fila.isEmpty ? 'Agregar captura' : 'Editar captura',
     foto: true,
+    cambiosAdicionales:
+        _fechaInicial != _fecha || _especieId != widget.fila['especie_id'],
     complemento: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -282,6 +331,9 @@ class _EditorCapturaState extends State<_EditorCaptura> {
           future: _especies,
           builder: (context, estado) {
             if (!estado.hasData) {
+              if (!estado.hasError) {
+                return const CargaPez(etiqueta: 'Cargando especies…');
+              }
               return TextButton(
                 onPressed: estado.hasError
                     ? () {
@@ -291,11 +343,7 @@ class _EditorCapturaState extends State<_EditorCaptura> {
                         });
                       }
                     : null,
-                child: Text(
-                  estado.hasError
-                      ? 'Reintentar catálogo de especies'
-                      : 'Cargando especies…',
-                ),
+                child: const Text('Reintentar catálogo de especies'),
               );
             }
             final filas = estado.requireData;
@@ -338,7 +386,7 @@ class _EditorCapturaState extends State<_EditorCaptura> {
         lineas: 4,
       ),
     ],
-    guardar: (campos, foto) {
+    guardar: (campos, foto, alTransferir) {
       if (_fecha.isAfter(DateTime.now())) {
         throw const FormatException('La fecha no puede ser futura.');
       }
@@ -358,6 +406,7 @@ class _EditorCapturaState extends State<_EditorCaptura> {
         id: widget.fila['id'] as String?,
         foto: foto,
         anterior: widget.fila['foto_path'] as String?,
+        alTransferir: alTransferir,
       );
     },
   );

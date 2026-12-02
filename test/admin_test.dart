@@ -13,6 +13,64 @@ import 'package:tarpon_mx/modulos/admin/pantalla_gestion_admin.dart';
 import 'package:tarpon_mx/modulos/admin/repositorio_admin.dart';
 
 void main() {
+  test(
+    'Especies sube primero y limpia solo el archivo nuevo ante rechazo',
+    () async {
+      String? subida;
+      var transferenciaConfirmada = false;
+      final borradas = <String>[];
+      final cliente = SupabaseClient(
+        'https://admin.example.com',
+        'clave-publicable-prueba',
+        httpClient: MockClient((peticion) async {
+          final ruta = peticion.url.path;
+          if (ruta.startsWith('/storage/v1/object/catalogo/admin/especies/')) {
+            subida = ruta.split('/catalogo/').last;
+            return http.Response(jsonEncode({'Key': 'catalogo/$subida'}), 200);
+          }
+          if (ruta == '/rest/v1/especies') {
+            expect(transferenciaConfirmada, isTrue);
+            expect(peticion.method, 'PATCH');
+            expect(
+              peticion.url.queryParameters['imagen_path'],
+              'eq.anterior.jpeg',
+            );
+            expect(jsonDecode(peticion.body)['imagen_path'], subida);
+            return http.Response(
+              '{"code":"42501","message":"rechazado"}',
+              403,
+              headers: {'content-type': 'application/json'},
+              request: peticion,
+            );
+          }
+          expect(ruta, '/storage/v1/object/catalogo');
+          expect(peticion.method, 'DELETE');
+          borradas.addAll(
+            List<String>.from(jsonDecode(peticion.body)['prefixes']),
+          );
+          return http.Response('[]', 200);
+        }),
+      );
+      addTearDown(cliente.dispose);
+      final imagen = Uint8List(12)..setRange(0, 3, [255, 216, 255]);
+      await expectLater(
+        RepositorioAdmin(cliente).guardarConFoto(
+          ModuloAdmin.especies,
+          {'nombre': 'Ejemplo'},
+          imagen,
+          id: 'especie',
+          fotoAnterior: 'anterior.jpeg',
+          alTransferir: () {
+            expect(subida, isNotNull);
+            transferenciaConfirmada = true;
+          },
+        ),
+        throwsA(isA<PostgrestException>()),
+      );
+      expect(borradas, [subida]);
+    },
+  );
+
   testWidgets('El menú flotante abre un módulo y vuelve al resumen', (
     tester,
   ) async {

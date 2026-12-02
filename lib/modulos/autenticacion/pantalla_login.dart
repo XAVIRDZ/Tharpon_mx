@@ -9,9 +9,11 @@ import '../../compartido/widgets/estado_operacion.dart';
 import '../../compartido/widgets/logo_tarpon.dart';
 
 import '../../compartido/widgets/controles_app.dart';
+import '../../compartido/widgets/cristal_app.dart';
 import '../../nucleo/colores_app.dart';
 import '../../nucleo/medidas_app.dart';
 import '../../nucleo/tema_app.dart';
+import '../../compartido/widgets/portada_modulo.dart';
 
 TipoEstadoOperacion tipoErrorAcceso(Object error) =>
     error is AuthRetryableFetchException || error is ClientException
@@ -184,7 +186,6 @@ class _PantallaLoginState extends State<PantallaLogin> {
     String? recurso,
     bool clave = false,
     bool etiquetaInterna = false,
-    required Color relleno,
   }) => CampoApp(
     controlador: controller,
     etiqueta: etiqueta,
@@ -198,10 +199,7 @@ class _PantallaLoginState extends State<PantallaLogin> {
         : null,
     etiquetaInterna: etiquetaInterna,
     etiquetaFlotante: _modo == _Modo.recuperar,
-    relleno: relleno,
-    borde: relleno == ColoresApp.tarjeta
-        ? Colors.transparent
-        : (_modo == _Modo.registro ? ColoresApp.borde : ColoresApp.bordeAcceso),
+    borde: ColoresApp.bordeAcceso,
     radio: _modo == _Modo.registro
         ? MedidasApp.radioCampoRegistro
         : MedidasApp.radioControl,
@@ -223,7 +221,7 @@ class _PantallaLoginState extends State<PantallaLogin> {
     final registro = _modo == _Modo.registro;
     final loginCliente = _modo == _Modo.login && !_admin;
     final loginAdmin = _modo == _Modo.login && _admin;
-    final panel = registro || loginCliente;
+    final panel = !_admin || registro;
     final titulo = switch (_modo) {
       _Modo.login => _admin ? 'Acceso administrativo' : 'Bienvenido de nuevo',
       _Modo.registro => 'Crea tu cuenta',
@@ -243,9 +241,6 @@ class _PantallaLoginState extends State<PantallaLogin> {
       _Modo.recuperar => 'Enviar enlace de recuperación',
       _Modo.restablecer => 'Guardar contraseña',
     };
-    final relleno = registro
-        ? ColoresApp.superficie
-        : (panel ? ColoresApp.campoAcceso : ColoresApp.tarjeta);
     final mensaje = _mensaje ?? widget.aviso;
 
     return _MarcoAcceso(
@@ -256,18 +251,13 @@ class _PantallaLoginState extends State<PantallaLogin> {
         children: [
           if (!loginAdmin) ...[
             const SizedBox(height: MedidasApp.normal),
-            if (panel) ...[
+            if (loginCliente || registro) ...[
               Center(
                 child: LogoTharpon(
                   ancho: loginCliente ? 200 : 164,
                   alto: loginCliente ? 124 : 102,
                   variante: VarianteLogo.fondoOscuro,
                 ),
-              ),
-              Text(
-                'Tu próxima aventura comienza aquí',
-                textAlign: TextAlign.center,
-                style: Theme.of(context).textTheme.bodySmall,
               ),
             ] else
               const Align(
@@ -280,10 +270,18 @@ class _PantallaLoginState extends State<PantallaLogin> {
               ),
           ],
           const SizedBox(height: MedidasApp.amplio),
-          EncabezadoApp(
+          PortadaModulo(
             titulo: titulo,
             descripcion: descripcion,
-            destacado: registro,
+            icono: switch (_modo) {
+              _Modo.login =>
+                _admin
+                    ? Icons.admin_panel_settings_outlined
+                    : Icons.lock_outline,
+              _Modo.registro => Icons.person_add_alt_1_outlined,
+              _Modo.recuperar => Icons.mark_email_read_outlined,
+              _Modo.restablecer => Icons.password_rounded,
+            },
           ),
           const SizedBox(height: MedidasApp.interiorTarjeta),
           _ContenedorFormulario(
@@ -302,7 +300,6 @@ class _PantallaLoginState extends State<PantallaLogin> {
                         pista: 'Escribe tu nombre',
                         autofill: AutofillHints.name,
                         recurso: 'nombre',
-                        relleno: relleno,
                         validar: (s) {
                           final nombre = s?.trim() ?? '';
                           if (nombre.isEmpty) return 'Escribe tu nombre.';
@@ -320,7 +317,6 @@ class _PantallaLoginState extends State<PantallaLogin> {
                         pista: 'correo@ejemplo.com',
                         autofill: AutofillHints.email,
                         recurso: registro ? 'correo' : null,
-                        relleno: relleno,
                         etiquetaInterna: !panel,
                         validar: (s) => _formatoCorreo.hasMatch(s?.trim() ?? '')
                             ? null
@@ -337,7 +333,6 @@ class _PantallaLoginState extends State<PantallaLogin> {
                             ? AutofillHints.newPassword
                             : AutofillHints.password,
                         recurso: registro ? 'contrasena' : null,
-                        relleno: relleno,
                         etiquetaInterna: loginAdmin,
                         clave: true,
                         validar: (s) {
@@ -400,7 +395,6 @@ class _PantallaLoginState extends State<PantallaLogin> {
                         pista: 'Repite tu contraseña',
                         autofill: AutofillHints.newPassword,
                         recurso: registro ? 'contrasena' : null,
-                        relleno: relleno,
                         clave: true,
                         validar: (s) =>
                             s == _contrasena.text && (s?.isNotEmpty ?? false)
@@ -439,6 +433,13 @@ class _PantallaLoginState extends State<PantallaLogin> {
                     else
                       BotonPrincipal(
                         texto: accion,
+                        icono: _admin
+                            ? null
+                            : switch (_modo) {
+                                _Modo.recuperar => Icons.send_outlined,
+                                _Modo.restablecer => Icons.check_rounded,
+                                _ => Icons.arrow_forward_rounded,
+                              },
                         alineacion: panel
                             ? Alignment.center
                             : AlignmentDirectional.centerStart,
@@ -623,9 +624,7 @@ class _ContenedorFormulario extends StatelessWidget {
           radio: registro
               ? MedidasApp.radioTarjeta
               : MedidasApp.radioTarjetaAcceso,
-          borde: registro
-              ? ColoresApp.seleccionado
-              : ColoresApp.bordeTarjetaAcceso,
+          borde: TemaApp.bordeCristal,
           child: child,
         )
       : child;
@@ -652,8 +651,8 @@ class _MarcoAcceso extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               if (encabezadoAdmin)
-                const ColoredBox(
-                  color: ColoresApp.tarjeta,
+                const SuperficieCristal(
+                  barra: true,
                   child: Padding(
                     padding: EdgeInsets.symmetric(
                       horizontal: MedidasApp.margenPantalla,

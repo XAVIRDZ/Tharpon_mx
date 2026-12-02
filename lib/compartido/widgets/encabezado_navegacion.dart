@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 
 import '../../nucleo/colores_app.dart';
 import '../../nucleo/medidas_app.dart';
+import '../servicios/repositorio_cliente.dart';
+import 'contenido_cliente.dart';
+import 'logo_tarpon.dart';
+import 'cristal_app.dart';
 
 class EncabezadoNavegacion extends StatelessWidget
     implements PreferredSizeWidget {
@@ -10,16 +13,18 @@ class EncabezadoNavegacion extends StatelessWidget
     super.key,
     required this.abrirMenu,
     required this.abrirPerfil,
+    this.repoPerfil,
   });
 
   final VoidCallback abrirMenu, abrirPerfil;
+  final RepositorioCliente? repoPerfil;
   @override
-  Size get preferredSize => const Size.fromHeight(68);
+  Size get preferredSize => const Size.fromHeight(62);
 
   @override
   Widget build(BuildContext context) => AppBar(
     automaticallyImplyLeading: false,
-    backgroundColor: ColoresApp.fondo,
+    flexibleSpace: SuperficieCristal.encabezado,
     toolbarHeight: preferredSize.height,
     titleSpacing: MedidasApp.margenPantalla,
     title: Row(
@@ -52,15 +57,12 @@ class EncabezadoNavegacion extends StatelessWidget
             ],
           ),
         ),
-        Expanded(
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: MedidasApp.pequeno),
-            child: Text(
-              'TARPON MX',
-              textAlign: TextAlign.center,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: Theme.of(context).textTheme.titleMedium,
+        const Expanded(
+          child: Center(
+            child: LogoTharpon(
+              ancho: 106,
+              alto: 56,
+              variante: VarianteLogo.fondoOscuro,
             ),
           ),
         ),
@@ -69,16 +71,62 @@ class EncabezadoNavegacion extends StatelessWidget
           etiqueta: 'Abrir perfil',
           alPulsar: abrirPerfil,
           circular: true,
-          icono: SvgPicture.asset(
-            'assets/inicio/perfil.svg',
-            width: 46,
-            height: 46,
-            excludeFromSemantics: true,
-          ),
+          icono: AvatarEncabezado(repo: repoPerfil),
         ),
       ],
     ),
   );
+}
+
+class AvatarEncabezado extends StatefulWidget {
+  const AvatarEncabezado({super.key, required this.repo});
+
+  final RepositorioCliente? repo;
+
+  @override
+  State<AvatarEncabezado> createState() => _AvatarEncabezadoState();
+}
+
+class _AvatarEncabezadoState extends State<AvatarEncabezado> {
+  static const _alternativa = Icon(Icons.person_outline_rounded, size: 22);
+
+  @override
+  void initState() {
+    super.initState();
+    widget.repo?.perfil().ignore();
+  }
+
+  @override
+  void didUpdateWidget(covariant AvatarEncabezado oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.repo != oldWidget.repo) widget.repo?.perfil().ignore();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final repo = widget.repo;
+    if (repo == null) return _alternativa;
+    return ValueListenableBuilder(
+      valueListenable: repo.avatar,
+      builder: (context, ruta, _) {
+        if (ruta == null || !ruta.startsWith('${repo.usuarioId}/')) {
+          return _alternativa;
+        }
+        return ClipOval(
+          child: SizedBox.square(
+            dimension: 30,
+            child: FotoCliente(
+              key: ValueKey((repo, ruta)),
+              repo: repo,
+              ruta: ruta,
+              personal: true,
+              alternativa: const Center(child: _alternativa),
+            ),
+          ),
+        );
+      },
+    );
+  }
 }
 
 class _AccionEncabezado extends StatelessWidget {
@@ -99,16 +147,14 @@ class _AccionEncabezado extends StatelessWidget {
   Widget build(BuildContext context) => IconButton(
     tooltip: etiqueta,
     onPressed: alPulsar,
-    icon: icono,
+    icon: CristalAccion(circular: circular, child: icono),
     style: IconButton.styleFrom(
-      backgroundColor: circular ? Colors.transparent : ColoresApp.tarjeta,
       padding: EdgeInsets.zero,
       fixedSize: const Size.square(MedidasApp.altoControl),
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(circular ? 48 : 16),
-        side: circular
-            ? BorderSide.none
-            : const BorderSide(color: ColoresApp.bordeTarjetaAcceso),
+        borderRadius: BorderRadius.circular(
+          circular ? MedidasApp.altoControl : MedidasApp.radioDialogo,
+        ),
       ),
     ),
   );

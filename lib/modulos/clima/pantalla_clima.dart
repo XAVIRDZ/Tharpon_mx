@@ -4,6 +4,8 @@ import '../../compartido/servicios/servicio_geografico.dart';
 import '../../compartido/widgets/contenido_cliente.dart';
 import '../../compartido/widgets/controles_app.dart';
 import '../../compartido/widgets/panel_geografico.dart';
+import '../../compartido/widgets/portada_modulo.dart';
+import '../../compartido/widgets/estado_operacion.dart';
 
 class PantallaClima extends StatelessWidget {
   const PantallaClima({super.key, required this.entorno});
@@ -14,32 +16,34 @@ class PantallaClima extends StatelessWidget {
     valueListenable: entorno.localidad,
     builder: (context, sitio, _) => ListaCliente(
       children: [
-        EncabezadoApp(
+        PortadaModulo(
           titulo: 'Clima',
           descripcion: sitio.nombre,
-          destacado: true,
-        ),
-        Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          children: [
-            BotonSecundario(
-              texto: 'Elegir localidad',
-              alPulsar: () async {
-                final seleccion = await elegirLocalidad(context, entorno);
-                if (context.mounted && seleccion != null) {
-                  entorno.localidad.value = seleccion;
-                }
-              },
-            ),
-            IconButton(
-              tooltip: 'Actualizar clima',
-              onPressed: entorno.actualizarClima,
-              icon: const Icon(Icons.refresh),
-            ),
-          ],
+          icono: Icons.wb_cloudy_outlined,
+          accion: Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              BotonSecundario(
+                texto: 'Elegir localidad',
+                alPulsar: () async {
+                  final seleccion = await elegirLocalidad(context, entorno);
+                  if (context.mounted && seleccion != null) {
+                    entorno.localidad.value = seleccion;
+                  }
+                },
+              ),
+              IconButton(
+                tooltip: 'Actualizar clima',
+                onPressed: entorno.actualizarClima,
+                icon: const Icon(Icons.refresh),
+              ),
+            ],
+          ),
         ),
         ConsultaGeo(
+          key: ValueKey(sitio),
           consulta: entorno.clima,
           recargar: entorno.actualizarClima,
           builder: (datos) => _Pronostico(datos: datos),
@@ -67,6 +71,9 @@ class _Pronostico extends StatelessWidget {
       spacing: 12,
       children: [
         TarjetaApp(
+          degradado: const LinearGradient(
+            colors: [Color(0xa1355365), Color(0x33191f23)],
+          ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: 8,
@@ -83,7 +90,14 @@ class _Pronostico extends StatelessWidget {
                       style: texto.displaySmall,
                     ),
                   ),
-                  Icon(_icono(actual), size: 44),
+                  TransicionEstado(
+                    child: Icon(
+                      _icono(actual),
+                      key: ValueKey(_icono(actual)),
+                      size: 58,
+                      color: const Color(0xffc1e2f5),
+                    ),
+                  ),
                 ],
               ),
               Text('Sensación ${valor('apparent_temperature', ' °C')}'),
@@ -111,21 +125,26 @@ class _Pronostico extends StatelessWidget {
                   spacing: 14,
                   children: [
                     for (final paso in pronostico.siguientes)
-                      Semantics(
-                        label: condicionGeo(paso.numero('weather_code')),
-                        child: Column(
-                          spacing: 6,
-                          children: [
-                            Text(horaGeo(paso.hora)),
-                            Icon(_icono(paso)),
-                            Text(medidaGeo(paso.numero('temperature_2m'), '°')),
-                            Text(
-                              medidaGeo(
-                                paso.numero('precipitation_probability'),
-                                '%',
+                      TarjetaApp(
+                        relleno: const EdgeInsets.all(9),
+                        child: Semantics(
+                          label: condicionGeo(paso.numero('weather_code')),
+                          child: Column(
+                            spacing: 6,
+                            children: [
+                              Text(horaGeo(paso.hora)),
+                              Icon(_icono(paso)),
+                              Text(
+                                medidaGeo(paso.numero('temperature_2m'), '°'),
                               ),
-                            ),
-                          ],
+                              Text(
+                                medidaGeo(
+                                  paso.numero('precipitation_probability'),
+                                  '%',
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
                       ),
                   ],
@@ -134,31 +153,24 @@ class _Pronostico extends StatelessWidget {
             ],
           ),
         ),
-        TarjetaApp(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            spacing: 9,
-            children: [
-              Text('Próximos 7 días', style: texto.titleMedium),
-              if (pronostico.dias.isEmpty) const Text('Sin pronóstico diario'),
-              for (final dia in pronostico.dias.take(7))
-                Row(
-                  spacing: 6,
-                  children: [
-                    Expanded(child: Text(diaGeo(dia.hora))),
-                    Icon(_icono(dia), size: 17),
-                    Text(
-                      medidaGeo(
-                        dia.numero('precipitation_probability_max'),
-                        '%',
-                      ),
-                    ),
-                    Text(medidaGeo(dia.numero('temperature_2m_min'), '°')),
-                    Text(medidaGeo(dia.numero('temperature_2m_max'), '°')),
-                  ],
-                ),
-            ],
-          ),
+        ApartadoCliente(
+          titulo: 'Próximos 7 días',
+          children: [
+            if (pronostico.dias.isEmpty) const Text('Sin pronóstico diario'),
+            for (final dia in pronostico.dias.take(7))
+              Row(
+                spacing: 6,
+                children: [
+                  Expanded(child: Text(diaGeo(dia.hora))),
+                  Icon(_icono(dia), size: 17),
+                  Text(
+                    medidaGeo(dia.numero('precipitation_probability_max'), '%'),
+                  ),
+                  Text(medidaGeo(dia.numero('temperature_2m_min'), '°')),
+                  Text(medidaGeo(dia.numero('temperature_2m_max'), '°')),
+                ],
+              ),
+          ],
         ),
         Text('Detalles del clima', style: texto.titleLarge),
         for (final (etiqueta, medida) in [

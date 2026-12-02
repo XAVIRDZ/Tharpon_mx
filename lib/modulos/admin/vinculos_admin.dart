@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:image_picker/image_picker.dart';
 
 import '../../compartido/servicios/repositorio_cliente.dart';
 import '../../compartido/widgets/contenido_cliente.dart';
 import '../../compartido/widgets/controles_app.dart';
 import '../../compartido/widgets/estado_operacion.dart';
+import '../../compartido/widgets/portada_modulo.dart';
+import 'dialogo_admin.dart';
 import 'modulos_admin.dart';
 import 'repositorio_admin.dart';
 
@@ -29,6 +30,7 @@ class VinculosAdmin extends StatefulWidget {
 class _VinculosAdminState extends State<VinculosAdmin> {
   late final RepositorioCliente _visual = widget.repo.catalogoVisual();
   bool _ocupado = false;
+  bool? _transferida;
   String? _error;
 
   String get _id => widget.fila['id'] as String;
@@ -41,6 +43,7 @@ class _VinculosAdminState extends State<VinculosAdmin> {
     setState(() {
       _ocupado = true;
       _error = null;
+      _transferida = null;
     });
     try {
       if (await accion() && mounted) recargar();
@@ -54,14 +57,31 @@ class _VinculosAdminState extends State<VinculosAdmin> {
   }
 
   Future<bool> _elegirFoto() async {
-    final archivo = await ImagePicker().pickImage(source: ImageSource.gallery);
-    if (archivo == null || !mounted) return false;
-    if (await archivo.length() > 5 * 1024 * 1024) {
-      throw const FormatException('Selecciona JPG, PNG o WebP de hasta 5 MB.');
-    }
-    final bytes = await archivo.readAsBytes();
-    if (!mounted) return false;
-    await widget.repo.adjuntarFoto(widget.modulo, _id, bytes);
+    final bytes = await seleccionarFotografia();
+    if (!mounted || bytes == null) return false;
+    final confirmar = await confirmarAdmin(
+      context,
+      titulo: 'Previsualizar fotografía',
+      mensaje: 'Confirma la imagen para guardarla en el registro.',
+      accion: 'Guardar foto',
+      vistaPrevia: ClipRRect(
+        borderRadius: BorderRadius.circular(12),
+        child: SizedBox(
+          height: 210,
+          child: Image.memory(bytes, fit: BoxFit.contain),
+        ),
+      ),
+    );
+    if (confirmar != true || !mounted) return false;
+    setState(() => _transferida = false);
+    await widget.repo.adjuntarFoto(
+      widget.modulo,
+      _id,
+      bytes,
+      alTransferir: () {
+        if (mounted) setState(() => _transferida = true);
+      },
+    );
     return true;
   }
 
@@ -74,11 +94,10 @@ class _VinculosAdminState extends State<VinculosAdmin> {
       avisoCliente(context, 'No hay más especies disponibles para asociar.');
       return false;
     }
-    final id = await showDialog<String>(
-      context: context,
-      useRootNavigator: false,
-      builder: (context) => SimpleDialog(
-        title: const Text('Asociar especie'),
+    final id = await abrirDialogoAdmin<String>(
+      context,
+      titulo: 'Asociar especie',
+      contenido: (context) => Column(
         children: [
           for (final fila in disponibles)
             SimpleDialogOption(
@@ -103,9 +122,24 @@ class _VinculosAdminState extends State<VinculosAdmin> {
     required List<Widget> datos,
   }) => ListaCliente(
     children: [
-      EncabezadoApp(titulo: textoRegistro(widget.modulo, widget.fila)),
-      BotonPrincipal(texto: accion, alPulsar: _ocupado ? null : agregar),
-      if (_ocupado) const LinearProgressIndicator(),
+      PortadaModulo(
+        titulo: textoRegistro(widget.modulo, widget.fila),
+        icono: widget.asociarEspecies
+            ? Icons.set_meal_outlined
+            : Icons.photo_library_outlined,
+        accion: BotonPrincipal(
+          texto: accion,
+          icono: widget.asociarEspecies
+              ? Icons.add_link
+              : Icons.add_photo_alternate_outlined,
+          alPulsar: _ocupado ? null : agregar,
+        ),
+      ),
+      if (_ocupado)
+        if (_transferida case final transferida?)
+          ProgresoImagenCristal(transferida: transferida)
+        else
+          const CargaPez(),
       if (_error case final error?)
         EstadoOperacion(tipo: TipoEstadoOperacion.error, mensaje: error),
       if (datos.isEmpty)
@@ -124,27 +158,40 @@ class _VinculosAdminState extends State<VinculosAdmin> {
       vacio: 'El registro aún no tiene fotografías.',
       datos: [
         for (final (indice, foto) in fotos.indexed)
-          Card(
-            child: ListTile(
-              title: Text('Foto ${indice + 1}'),
-              leading: SizedBox.square(
-                dimension: 48,
+          TarjetaVisualCliente(
+            key: ValueKey(foto.id),
+            titulo: 'Foto ${indice + 1}',
+            icono: Icons.photo_outlined,
+            alturaFoto: 170,
+            foto: FotoCliente(repo: _visual, ruta: foto.ruta),
+            alAbrir: () => abrirDialogoAdmin<void>(
+              context,
+              titulo: 'Foto ${indice + 1}',
+              contenido: (_) => SizedBox(
+                height: 260,
                 child: FotoCliente(repo: _visual, ruta: foto.ruta),
               ),
-              trailing: IconButton(
-                tooltip: 'Quitar foto del registro',
-                icon: const Icon(Icons.link_off),
-                onPressed: _ocupado
-                    ? null
-                    : () => _operar(() async {
-                        await widget.repo.desvincularFoto(
-                          widget.modulo,
-                          _id,
-                          foto,
-                        );
-                        return true;
-                      }, recargar),
-              ),
+            ),
+            accion: IconButton(
+              tooltip: 'Quitar foto del registro',
+              icon: const Icon(Icons.link_off),
+              onPressed: _ocupado
+                  ? null
+                  : () => _operar(() async {
+                      final confirmar = await confirmarAdmin(
+                        context,
+                        titulo: 'Quitar fotografía',
+                        mensaje: 'Se retirará la fotografía de este registro.',
+                        accion: 'Quitar foto',
+                      );
+                      if (confirmar != true || !mounted) return false;
+                      await widget.repo.desvincularFoto(
+                        widget.modulo,
+                        _id,
+                        foto,
+                      );
+                      return true;
+                    }, recargar),
             ),
           ),
       ],
@@ -159,22 +206,29 @@ class _VinculosAdminState extends State<VinculosAdmin> {
       vacio: 'El punto aún no tiene especies asociadas.',
       datos: [
         for (final especie in especies)
-          Card(
-            child: ListTile(
-              title: Text(especie['nombre'] as String),
-              trailing: IconButton(
-                tooltip: 'Desvincular especie',
-                icon: const Icon(Icons.link_off),
-                onPressed: _ocupado
-                    ? null
-                    : () => _operar(() async {
-                        await widget.repo.desvincularEspecie(
-                          _id,
-                          especie['id'] as String,
-                        );
-                        return true;
-                      }, recargar),
-              ),
+          FichaCliente(
+            titulo: especie['nombre'] as String,
+            icono: Icons.set_meal_outlined,
+            accion: IconButton(
+              tooltip: 'Desvincular especie',
+              icon: const Icon(Icons.link_off),
+              onPressed: _ocupado
+                  ? null
+                  : () => _operar(() async {
+                      final confirmar = await confirmarAdmin(
+                        context,
+                        titulo: 'Desvincular especie',
+                        mensaje:
+                            'Se quitará la asociación con este punto de pesca.',
+                        accion: 'Desvincular',
+                      );
+                      if (confirmar != true || !mounted) return false;
+                      await widget.repo.desvincularEspecie(
+                        _id,
+                        especie['id'] as String,
+                      );
+                      return true;
+                    }, recargar),
             ),
           ),
       ],

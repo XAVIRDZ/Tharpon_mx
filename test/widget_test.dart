@@ -83,7 +83,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('opcion_mareas')));
     await tester.pumpAndSettle();
-    expect(find.text('Información de Mareas'), findsOneWidget);
+    expect(find.text('Predicción de marea de estación'), findsOneWidget);
     expect(menu, findsNothing);
   });
 
@@ -133,6 +133,9 @@ void main() {
     );
     final promociones = find.byKey(const Key('banner_promociones'));
     await tester.scrollUntilVisible(promociones, 200, scrollable: scroll);
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(promociones);
+    await tester.pumpAndSettle();
     await tester.tap(promociones);
     await tester.pumpAndSettle();
     expect(
@@ -515,6 +518,30 @@ void main() {
   // ===================================================
   // PRUEBA 3: NAVEGACIÓN DESDE INICIO
   // ===================================================
+
+  testWidgets('Inicio adapta las tarjetas a 320 puntos y texto al doble', (
+    tester,
+  ) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(390, 844);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await abrirApp(tester);
+    final clima = find.byKey(const Key('banner_clima'));
+    final mareas = find.byKey(const Key('banner_mareas'));
+    expect(tester.getTopLeft(clima).dy, tester.getTopLeft(mareas).dy);
+
+    tester.view.physicalSize = const Size(320, 760);
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    await tester.pumpAndSettle();
+    expect(tester.getTopLeft(clima).dx, tester.getTopLeft(mareas).dx);
+    expect(
+      tester.getTopLeft(mareas).dy,
+      greaterThan(tester.getBottomLeft(clima).dy),
+    );
+    expect(tester.takeException(), isNull);
+  });
 
   testWidgets('El banner Clima abre su módulo', (WidgetTester tester) async {
     // Inicia la aplicación.

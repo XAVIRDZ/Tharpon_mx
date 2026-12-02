@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../modulos/autenticacion/pantalla_login.dart';
 import '../../nucleo/medidas_app.dart';
 import 'controles_app.dart';
+import 'cristal_app.dart';
 import 'estado_operacion.dart';
 
 Future<void> confirmarCierreSesion(
@@ -54,49 +55,56 @@ class _DialogoCierreState extends State<_DialogoCierre> {
   Widget build(BuildContext context) => PopScope(
     canPop: !_ocupado,
     child: Dialog(
+      backgroundColor: Colors.transparent,
+      elevation: 0,
       constraints: const BoxConstraints(maxWidth: 340),
       insetPadding: const EdgeInsets.all(MedidasApp.amplio),
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.all(MedidasApp.interiorTarjeta),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            const EncabezadoApp(titulo: 'Cerrar sesión'),
-            const SizedBox(height: MedidasApp.normal),
-            const Text('¿Deseas salir de tu cuenta?'),
-            if (widget.detalle case final detalle?) ...[
-              const SizedBox(height: MedidasApp.pequeno),
-              Text(detalle, style: Theme.of(context).textTheme.bodySmall),
-            ],
-            if (_ocupado || _error != null) ...[
+      child: SuperficieCristal(
+        radio: MedidasApp.radioDialogo,
+        flotante: true,
+        difuminar: true,
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(MedidasApp.interiorTarjeta),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              const EncabezadoApp(titulo: 'Cerrar sesión'),
               const SizedBox(height: MedidasApp.normal),
-              EstadoOperacion(
-                tipo: _ocupado
-                    ? TipoEstadoOperacion.carga
-                    : tipoErrorAcceso(_error!),
-                mensaje: _ocupado
-                    ? 'Cerrando sesión…'
-                    : mensajeErrorAcceso(_error!),
-              ),
-            ],
-            const SizedBox(height: 42),
-            OverflowBar(
-              spacing: MedidasApp.medio,
-              overflowSpacing: MedidasApp.pequeno,
-              alignment: MainAxisAlignment.spaceBetween,
-              children: [
-                BotonSecundario(
-                  texto: 'Cancelar',
-                  alPulsar: _ocupado ? null : () => Navigator.pop(context),
-                ),
-                BotonPrincipal(
-                  texto: 'Cerrar sesión',
-                  alPulsar: _ocupado ? null : _confirmar,
+              const Text('¿Deseas salir de tu cuenta?'),
+              if (widget.detalle case final detalle?) ...[
+                const SizedBox(height: MedidasApp.pequeno),
+                Text(detalle, style: Theme.of(context).textTheme.bodySmall),
+              ],
+              if (_ocupado || _error != null) ...[
+                const SizedBox(height: MedidasApp.normal),
+                EstadoOperacion(
+                  tipo: _ocupado
+                      ? TipoEstadoOperacion.carga
+                      : tipoErrorAcceso(_error!),
+                  mensaje: _ocupado
+                      ? 'Cerrando sesión…'
+                      : mensajeErrorAcceso(_error!),
                 ),
               ],
-            ),
-          ],
+              const SizedBox(height: 42),
+              OverflowBar(
+                spacing: MedidasApp.medio,
+                overflowSpacing: MedidasApp.pequeno,
+                alignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  BotonSecundario(
+                    texto: 'Cancelar',
+                    alPulsar: _ocupado ? null : () => Navigator.pop(context),
+                  ),
+                  BotonPrincipal(
+                    texto: 'Cerrar sesión',
+                    alPulsar: _ocupado ? null : _confirmar,
+                  ),
+                ],
+              ),
+            ],
+          ),
         ),
       ),
     ),

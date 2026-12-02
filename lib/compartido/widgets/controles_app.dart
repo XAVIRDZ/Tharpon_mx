@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../../nucleo/colores_app.dart';
 import '../../nucleo/medidas_app.dart';
+import '../../nucleo/tema_app.dart';
+import 'cristal_app.dart';
 
 class BotonPrincipal extends StatelessWidget {
   const BotonPrincipal({
@@ -52,7 +54,8 @@ class BotonSecundario extends StatelessWidget {
         ? null
         : TextButton.styleFrom(
             alignment: AlignmentDirectional.centerStart,
-            backgroundColor: ColoresApp.accionSecundaria,
+            backgroundColor: TemaApp.campoCristal,
+            side: const BorderSide(color: TemaApp.bordeCristal),
           ),
     child: Text(texto),
   );
@@ -72,7 +75,7 @@ class CampoApp extends StatelessWidget {
     this.alCambiarVisibilidad,
     this.etiquetaInterna = false,
     this.etiquetaFlotante = false,
-    this.relleno = ColoresApp.superficie,
+    this.relleno = TemaApp.campoCristal,
     this.borde = ColoresApp.borde,
     this.radio = MedidasApp.radioControl,
   });
@@ -120,7 +123,9 @@ class CampoApp extends StatelessWidget {
                   ? FloatingLabelBehavior.always
                   : FloatingLabelBehavior.auto,
               hintText: pista,
-              fillColor: relleno,
+              fillColor: MediaQuery.highContrastOf(context)
+                  ? ColoresApp.tarjeta
+                  : relleno,
               enabledBorder: forma.copyWith(
                 borderSide: borde == Colors.transparent
                     ? BorderSide.none
@@ -164,25 +169,47 @@ class TarjetaApp extends StatelessWidget {
     super.key,
     required this.child,
     this.borde,
+    this.relleno = const EdgeInsets.all(MedidasApp.interiorTarjeta),
+    this.alPulsar,
+    this.degradado,
     this.radio = MedidasApp.radioTarjeta,
   });
 
   final Widget child;
   final Color? borde;
+  final EdgeInsetsGeometry relleno;
+  final VoidCallback? alPulsar;
+  final Gradient? degradado;
   final double radio;
 
   @override
-  Widget build(BuildContext context) => Card(
-    margin: EdgeInsets.zero,
-    shape: RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(radio),
-      side: borde == null ? BorderSide.none : BorderSide(color: borde!),
-    ),
-    child: Padding(
-      padding: const EdgeInsets.all(MedidasApp.interiorTarjeta),
-      child: child,
-    ),
-  );
+  Widget build(BuildContext context) {
+    final contenido = Padding(padding: relleno, child: child);
+    final contraste = MediaQuery.highContrastOf(context);
+    final luz = degradado ?? (contraste ? null : SuperficieCristal.luzInterior);
+    final superficie = alPulsar == null
+        ? contenido
+        : InkWell(onTap: alPulsar, child: contenido);
+    return Card(
+      margin: EdgeInsets.zero,
+      clipBehavior: alPulsar == null && luz == null
+          ? Clip.none
+          : Clip.antiAlias,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(radio),
+        side: BorderSide(color: borde ?? TemaApp.bordeCristal),
+      ),
+      child: ReflejoCristal(
+        radio: radio,
+        child: luz == null
+            ? superficie
+            : Ink(
+                decoration: BoxDecoration(gradient: luz),
+                child: superficie,
+              ),
+      ),
+    );
+  }
 }
 
 class EncabezadoApp extends StatelessWidget {

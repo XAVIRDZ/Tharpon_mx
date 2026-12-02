@@ -2,13 +2,95 @@ import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:tarpon_mx/compartido/modelos/relacion_guia.dart';
 import 'package:tarpon_mx/compartido/servicios/repositorio_cliente.dart';
 import 'package:tarpon_mx/compartido/widgets/catalogo_cliente.dart';
 import 'package:tarpon_mx/modulos/capturas/pantalla_capturas.dart';
 import 'package:tarpon_mx/modulos/equipamiento/contacto_comercial.dart';
+import 'package:tarpon_mx/nucleo/modulo_app.dart';
 import 'package:tarpon_mx/nucleo/tema_app.dart';
 
 void main() {
+  testWidgets('Consejos relacionados usa identificadores y excluye el resto', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: CatalogoCliente(
+            repo: _RepositorioPrueba(),
+            tipo: TipoCatalogo.consejos,
+            especieRelacionada: const {
+              'id': 'especie',
+              'nombre': 'Especie de prueba',
+              'recomendaciones': 'Consejos relacionados\nOtro consejo',
+            },
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Relacionado con Especie de prueba'), findsOneWidget);
+    expect(find.text('Nudo de prueba'), findsOneWidget);
+    expect(find.text('Otro consejo'), findsNothing);
+  });
+
+  testWidgets('Una ficha de especie abre los módulos desde el panel', (
+    tester,
+  ) async {
+    final abiertos = <ModuloApp>[];
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: TemaApp.oscuro,
+        home: Scaffold(
+          body: CatalogoCliente(
+            repo: _RepositorioPrueba(),
+            tipo: TipoCatalogo.especies,
+            abrirRelacionado: (modulo, especie) {
+              expect(especie['id'], 'especie');
+              abiertos.add(modulo);
+            },
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final especie = find.text('Especie de prueba');
+    for (final (modulo, texto) in [
+      (ModuloApp.consejos, 'Ver consejos'),
+      (ModuloApp.mapa, 'Ver zonas en el mapa'),
+    ]) {
+      await tester.tap(especie);
+      await tester.pumpAndSettle();
+      expect(find.byType(Dialog), findsOneWidget);
+      final enlace = find.text(texto);
+      final lista = find
+          .descendant(
+            of: find.byType(Dialog),
+            matching: find.byType(Scrollable),
+          )
+          .first;
+      if (modulo == ModuloApp.consejos) {
+        final recomendacion = find.text('Potencia media.');
+        final apartado = find.text('Equipo recomendado');
+        await tester.scrollUntilVisible(apartado, 120, scrollable: lista);
+        await tester.tap(apartado);
+        await tester.pumpAndSettle();
+        await tester.scrollUntilVisible(recomendacion, 120, scrollable: lista);
+        expect(find.text('Equipo recomendado'), findsOneWidget);
+        expect(recomendacion, findsOneWidget);
+        expect(find.text('Explorar equipo'), findsNothing);
+      }
+      await tester.scrollUntilVisible(enlace, 120, scrollable: lista);
+      await Scrollable.ensureVisible(tester.element(enlace), alignment: .5);
+      await tester.pumpAndSettle();
+      await tester.tap(enlace);
+      await tester.pumpAndSettle();
+      expect(find.byType(Dialog), findsNothing);
+      expect(abiertos.last, modulo);
+    }
+  });
+
   testWidgets('El archivo muestra un error recuperable y permite reintentar', (
     tester,
   ) async {
@@ -67,6 +149,7 @@ void main() {
       ConsultaComercial.promocion,
       nombre: 'Caña & carrete',
       modelo: 'Modelo 1',
+      referencia: 'SKU-123',
       precio: 'MXN 100.00',
     );
     final uri = enlaceComercial('55 0102 0304', mensaje);
@@ -75,6 +158,16 @@ void main() {
     expect(uri?.queryParameters['text'], mensaje);
     expect(mensaje, contains('Caña & carrete'));
     expect(mensaje, contains('MXN 100.00'));
+    expect(mensaje, contains('SKU-123'));
+    expect(numeroWhatsApp('52', '(55) 0102-0304'), '+525501020304');
+    expect(numeroWhatsApp('52', '550102030'), isNull);
+    expect(
+      mensajeComercial(
+        ConsultaComercial.general,
+        predeterminado: 'Hola, ¿tienen existencias?',
+      ),
+      'Hola, ¿tienen existencias?',
+    );
     expect(enlaceComercial(null, mensaje), isNull);
     expect(enlaceComercial('https://example.com/1234567890', mensaje), isNull);
   });
@@ -143,7 +236,12 @@ void main() {
     expect(find.text('Nudo de prueba'), findsOneWidget);
     await tester.tap(find.text('Nudo de prueba'));
     await tester.pumpAndSettle();
-    await tester.tap(find.byTooltip('Guardar favorito'));
+    await tester.tap(
+      find.descendant(
+        of: find.byType(Dialog),
+        matching: find.byTooltip('Guardar favorito'),
+      ),
+    );
     await tester.pumpAndSettle();
     expect(repo.guardados, {'consejo'});
     await tester.pageBack();
@@ -161,6 +259,18 @@ class _RepositorioPrueba implements RepositorioCliente {
   bool falla = false;
   final filas = <FilaCliente>[];
   final guardados = <String>{};
+  @override
+  Future<List<FilaCliente>> especies() async => [
+    {
+      'id': 'especie',
+      'nombre': 'Especie de prueba',
+      'nombre_cientifico': 'Nombre científico de prueba',
+      'descripcion': 'Ficha editable.',
+      'recomendaciones':
+          'Equipo educativo\nCaña: Potencia media.\nLínea: Monofilamento.',
+    },
+  ];
+
   @override
   Future<List<FilaCliente>> archivos(ArchivoCliente tipo) async {
     if (falla) throw StateError('Error simulado');
@@ -199,7 +309,24 @@ class _RepositorioPrueba implements RepositorioCliente {
       'contenido': 'Ejemplo para pruebas',
       'categoria_id': 'nudos',
     },
+    {
+      'id': 'otro',
+      'titulo': 'Otro consejo',
+      'contenido': 'Ejemplo sin relación.',
+      'categoria_id': 'nudos',
+    },
   ];
+
+  @override
+  Future<Set<String>?> idsRelacionGuia(
+    String especieId,
+    RelacionGuia tipo,
+  ) async {
+    expect(especieId, 'especie');
+    expect(tipo, RelacionGuia.consejos);
+    return {'consejo'};
+  }
+
   @override
   Future<List<FilaCliente>> categorias({required bool equipo}) async => [
     {'id': 'nudos', 'nombre': 'Categoría de prueba'},

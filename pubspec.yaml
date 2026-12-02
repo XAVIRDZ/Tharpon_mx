@@ -88,6 +88,7 @@ flutter:
     - assets/autenticacion/
     - assets/estados/
     - assets/inicio/
+    - contenido/laguna_terminos/fotos_mapa/isla-aguada.jpg
     - assets/consejos/
     - assets/fonts/LICENSE.txt
 

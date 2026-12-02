@@ -9,8 +9,87 @@ import 'package:tarpon_mx/compartido/servicios/servicio_geografico.dart';
 import 'package:tarpon_mx/compartido/servicios/repositorio_cliente.dart';
 import 'package:tarpon_mx/compartido/widgets/panel_geografico.dart';
 import 'package:tarpon_mx/modulos/mapa/pantalla_mapa.dart';
+import 'package:tarpon_mx/modulos/mareas/pantalla_mareas.dart';
 
 void main() {
+  test(
+    'Los lugares cercanos se agrupan y una referencia no acredita pesca',
+    () {
+      final punto = <String, dynamic>{
+        'latitud': 18.64592,
+        'longitud': -91.82991,
+      };
+      expect(
+        agruparPuntos([
+          punto,
+          {...punto},
+        ], 11).single,
+        hasLength(2),
+      );
+      expect(
+        agruparPuntos([
+          punto,
+          {...punto, 'longitud': -91.5},
+        ], 15),
+        hasLength(2),
+      );
+      expect(
+        categoriaPunto({...punto, 'nombre': 'Zona ambiental · Laguna'}),
+        CategoriaMapa.ambiental,
+      );
+      expect(
+        categoriaPunto({
+          ...punto,
+          'descripcion': 'Categoría: Pesca autorizada',
+        }),
+        CategoriaMapa.referencia,
+      );
+      final ficha = {
+        ...punto,
+        'nombre': 'Playa documentada',
+        'descripcion':
+            'Categoría: Referencia geográfica\nhttps://www.gob.mx/referencia',
+      };
+      expect(validarPublicacionMapa(ficha), isNull);
+      expect(
+        validarPublicacionMapa({
+          ...ficha,
+          'descripcion': '${ficha['descripcion']}\nCategoría: Pesca autorizada',
+        }),
+        isNotNull,
+      );
+      expect(validarPublicacionMapa({...ficha, 'latitud': 100}), isNotNull);
+    },
+  );
+
+  testWidgets(
+    'Mareas muestra estaciones y tarjetas vacías sin fabricar extremos',
+    (tester) async {
+      final cliente = MockClient(
+        (_) async => http.Response(
+          '{"current":{"time":"2026-11-30T12:00","wave_height":0.4},"timezone":"America/Merida"}',
+          200,
+        ),
+      );
+      final entorno = EntornoGeo(
+        repositorio: RepositorioGeo(ClienteGeo(cliente)),
+      );
+      addTearDown(cliente.close);
+      addTearDown(entorno.dispose);
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(body: PantallaMareas(entorno: entorno)),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Pleamar'), findsOneWidget);
+      expect(find.text('Bajamar'), findsOneWidget);
+      expect(find.text('Sin eventos informados'), findsNWidgets(2));
+      expect(find.textContaining('Fecha ·'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
   testWidgets('Mapa muestra y abre solo los marcadores publicados', (
     tester,
   ) async {
@@ -57,7 +136,37 @@ void main() {
     expect(find.byKey(const ValueKey('punto_oculto')), findsNothing);
     await tester.tap(visible);
     await tester.pumpAndSettle();
+    expect(find.byType(Dialog), findsOneWidget);
     expect(find.text('Especies asociadas'), findsOneWidget);
+  });
+
+  testWidgets('La gráfica permite recorrer horas con datos y sin datos', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Scaffold(
+          body: GraficaGeo(
+            titulo: 'Oleaje',
+            pasos: [
+              PasoGeo('2026-11-22T10:00', {'wave_height': 1.5}),
+              PasoGeo('2026-11-22T11:00', {}),
+              PasoGeo('2026-11-22T12:00', {'wave_height': 2.5}),
+            ],
+            campo: 'wave_height',
+            unidad: ' m',
+          ),
+        ),
+      ),
+    );
+    expect(find.text('10:00 · 1.5 m'), findsOneWidget);
+    final control = tester.widget<Slider>(find.byType(Slider));
+    control.onChanged!(1);
+    await tester.pump();
+    expect(find.text('11:00 · —'), findsOneWidget);
+    control.onChanged!(2);
+    await tester.pump();
+    expect(find.text('12:00 · 2.5 m'), findsOneWidget);
   });
 
   test(

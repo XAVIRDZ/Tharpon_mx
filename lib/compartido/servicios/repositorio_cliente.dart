@@ -1,7 +1,9 @@
 import 'dart:math';
-import 'dart:typed_data';
 
+import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+
+import '../modelos/relacion_guia.dart';
 
 typedef FilaCliente = Map<String, dynamic>;
 
@@ -59,11 +61,21 @@ class RepositorioCliente {
   RepositorioCliente(this._cliente, this.usuarioId);
   final SupabaseClient _cliente;
   final String usuarioId;
+  final avatar = ValueNotifier<String?>(null);
+  int _revisionAvatar = 0;
+  bool _cerrado = false;
+
+  void dispose() {
+    _cerrado = true;
+    _firmas.clear();
+    avatar.dispose();
+  }
+
   static const pagina = 100;
   final _firmas = <(String, String), (DateTime, Future<String>)>{};
 
   void _sesion() {
-    if (_cliente.auth.currentSession?.user.id != usuarioId) {
+    if (_cerrado || _cliente.auth.currentSession?.user.id != usuarioId) {
       throw StateError('La sesión cambió.');
     }
   }
@@ -88,21 +100,30 @@ class RepositorioCliente {
 
   Future<FilaCliente> perfil() async {
     _sesion();
-    return _cliente
+    final revision = _revisionAvatar;
+    final fila = await _cliente
         .from('perfiles')
         .select('id,nombre,rol,avatar_path')
         .eq('id', usuarioId)
         .eq('activo', true)
         .single();
+    if (!_cerrado &&
+        revision == _revisionAvatar &&
+        _cliente.auth.currentUser?.id == usuarioId) {
+      avatar.value = fila['avatar_path'] as String?;
+    }
+    return fila;
   }
 
   Future<void> guardarPerfil(
     String nombre, {
     Uint8List? foto,
     String? anterior,
+    VoidCallback? alTransferir,
   }) async {
     final ruta = foto == null ? null : await _subir(foto);
-    await _conFoto(ruta, anterior, () async {
+    if (ruta != null) alTransferir?.call();
+    await _conFoto(ruta, () async {
       _sesion();
       var consulta = _cliente
           .from('perfiles')
@@ -115,6 +136,12 @@ class RepositorioCliente {
       }
       await consulta.select('id').single();
     });
+    if (ruta != null &&
+        !_cerrado &&
+        _cliente.auth.currentUser?.id == usuarioId) {
+      _revisionAvatar++;
+      avatar.value = ruta;
+    }
   }
 
   Future<List<FilaCliente>> archivos(ArchivoCliente tipo) => _paginar(
@@ -144,8 +171,10 @@ class RepositorioCliente {
     String? id,
     Uint8List? foto,
     String? anterior,
+    VoidCallback? alTransferir,
   }) async {
     final ruta = foto == null ? null : await _subir(foto);
+    if (ruta != null) alTransferir?.call();
     final campos = {
       for (final k in [
         'especie_id',
@@ -161,7 +190,6 @@ class RepositorioCliente {
     };
     await _conFoto(
       ruta,
-      anterior,
       () =>
           _guardar(ArchivoCliente.capturas, campos, id, fotoAnterior: anterior),
     );
@@ -220,6 +248,25 @@ class RepositorioCliente {
         .range(a, b),
   );
 
+  Future<Set<String>?> idsRelacionGuia(
+    String especieId,
+    RelacionGuia tipo,
+  ) async {
+    try {
+      return (await _paginar(
+        (a, b) => _cliente
+            .from(tipo.tabla)
+            .select(tipo.columna)
+            .eq('especie_id', especieId)
+            .order(tipo.columna)
+            .range(a, b),
+      )).map((fila) => fila[tipo.columna] as String).toSet();
+    } on PostgrestException catch (error) {
+      if (error.code == 'PGRST205' || error.code == '42P01') return null;
+      rethrow;
+    }
+  }
+
   Future<List<FilaCliente>> categorias({required bool equipo}) => _paginar(
     (a, b) => _cliente
         .from(equipo ? 'categorias_productos' : 'categorias_consejos')
@@ -267,7 +314,7 @@ class RepositorioCliente {
   }
 
   static const _producto =
-      'id,categoria_id,nombre,marca,modelo,descripcion,precio,existencias,imagenes_productos(ruta,orden),categorias_productos!inner(publicado)';
+      'id,categoria_id,nombre,sku,marca,modelo,descripcion,precio,existencias,imagenes_productos(ruta,orden),categorias_productos!inner(publicado)';
 
   Future<List<FilaCliente>> productos() => _paginar(
     (a, b) => _cliente
@@ -299,14 +346,19 @@ class RepositorioCliente {
     );
   }
 
-  Future<String?> whatsapp() async {
+  Future<FilaCliente?> configuracionTienda() async {
     _sesion();
-    final fila = await _cliente
-        .from('configuracion')
-        .select('whatsapp')
-        .eq('id', 1)
-        .maybeSingle();
-    return fila?['whatsapp'] as String?;
+    try {
+      return await _cliente
+          .from('configuracion')
+          .select('nombre,whatsapp,whatsapp_activo,whatsapp_mensaje')
+          .eq('id', 1)
+          .eq('publicado', true)
+          .maybeSingle();
+    } on PostgrestException catch (error) {
+      if (error.code == '42703') return null;
+      rethrow;
+    }
   }
 
   Future<String> firmar(
@@ -357,11 +409,7 @@ class RepositorioCliente {
     return ruta;
   }
 
-  Future<void> _conFoto(
-    String? nueva,
-    String? anterior,
-    Future<void> Function() guardar,
-  ) async {
+  Future<void> _conFoto(String? nueva, Future<void> Function() guardar) async {
     try {
       await guardar();
     } on PostgrestException catch (error) {
@@ -373,9 +421,6 @@ class RepositorioCliente {
         await _limpiarFoto(nueva);
       }
       rethrow;
-    }
-    if (nueva != null && anterior != null && anterior != nueva) {
-      await _limpiarFoto(anterior);
     }
   }
 

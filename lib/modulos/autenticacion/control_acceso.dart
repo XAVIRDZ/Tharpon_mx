@@ -203,7 +203,7 @@ class _ControlAccesoState extends State<ControlAcceso>
             enabled: !_validando,
             key: ValueKey((perfil.id, perfil.rol)),
             onPopWithResult: (resultado) =>
-                _navegador.currentState?.pop(resultado),
+                _navegador.currentState?.maybePop(resultado),
             child: Navigator(
               key: _navegador,
               onGenerateRoute: (_) => MaterialPageRoute<void>(
@@ -211,6 +211,7 @@ class _ControlAccesoState extends State<ControlAcceso>
                     ? PantallaAdmin(
                         perfil: perfil,
                         cerrarSesion: widget.servicio.cerrarSesion,
+                        cliente: widget.cliente,
                         repositorio: widget.cliente == null
                             ? null
                             : RepositorioAdmin(widget.cliente!),

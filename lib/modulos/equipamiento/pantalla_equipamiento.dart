@@ -7,7 +7,9 @@ import '../../compartido/widgets/catalogo_cliente.dart';
 import '../../compartido/widgets/contenido_cliente.dart';
 import '../../compartido/widgets/controles_app.dart';
 import '../../compartido/widgets/estado_operacion.dart';
+import '../../compartido/widgets/movimiento_cristal.dart';
 import 'contacto_comercial.dart';
+import '../../compartido/widgets/portada_modulo.dart';
 
 class PantallaEquipamiento extends StatefulWidget {
   const PantallaEquipamiento({
@@ -15,17 +17,26 @@ class PantallaEquipamiento extends StatefulWidget {
     this.mostrarPromociones = false,
     this.repo,
     this.revision = 0,
+    this.especieRelacionada,
   });
   final bool mostrarPromociones;
   final int revision;
   final RepositorioCliente? repo;
+  final FilaCliente? especieRelacionada;
 
   @override
-  State<PantallaEquipamiento> createState() => _PantallaEquipamientoState();
+  State<PantallaEquipamiento> createState() => PantallaEquipamientoState();
 }
 
-class _PantallaEquipamientoState extends State<PantallaEquipamiento> {
+class PantallaEquipamientoState extends State<PantallaEquipamiento> {
   late bool _ofertas = widget.mostrarPromociones;
+
+  bool volverAlCatalogo() {
+    if (!_ofertas) return false;
+    setState(() => _ofertas = false);
+    return true;
+  }
+
   late final repo = widget.repo!;
   int _revision = 0;
   Timer? _vencimiento;
@@ -87,33 +98,41 @@ class _PantallaEquipamientoState extends State<PantallaEquipamiento> {
   }
 
   @override
-  void didUpdateWidget(covariant PantallaEquipamiento anterior) {
-    super.didUpdateWidget(anterior);
-    if (anterior.revision != widget.revision) _invalidarOfertas();
-    if (anterior.mostrarPromociones != widget.mostrarPromociones) {
+  void didUpdateWidget(covariant PantallaEquipamiento oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.revision != widget.revision) _invalidarOfertas();
+    if (oldWidget.mostrarPromociones != widget.mostrarPromociones) {
       _ofertas = widget.mostrarPromociones;
     }
+    if (widget.especieRelacionada != null) _ofertas = false;
   }
 
   void _contacto(
     ConsultaComercial tipo, {
     FilaCliente? producto,
     Object? precio,
+    String? tituloPromocion,
   }) {
-    final mensaje = mensajeComercial(
-      tipo,
-      nombre: producto == null ? null : dato(producto, 'nombre'),
-      modelo: producto == null ? null : dato(producto, 'modelo'),
-      precio: precio == null ? null : precioMx(precio),
-    );
     abrirCliente<void>(
       context,
       pantallaCliente(
         'Vista previa de contacto',
-        ConsultaCliente<String?>(
-          cargar: repo.whatsapp,
-          builder: (context, numero, _) =>
-              ContactoComercial(telefono: numero, mensaje: mensaje),
+        ConsultaCliente<FilaCliente?>(
+          cargar: repo.configuracionTienda,
+          builder: (context, tienda, _) => ContactoComercial(
+            telefono: tienda?['whatsapp_activo'] == true
+                ? (tienda?['whatsapp'] as String?)
+                : null,
+            mensaje: mensajeComercial(
+              tipo,
+              nombre: tituloPromocion ?? producto?['nombre'] as String?,
+              modelo: producto?['modelo'] as String?,
+              referencia: producto?['sku'] as String?,
+              precio: precio == null ? null : precioMx(precio),
+              comercio: tienda?['nombre'] as String? ?? 'Tharpon MX',
+              predeterminado: tienda?['whatsapp_mensaje'] as String?,
+            ),
+          ),
         ),
       ),
     );
@@ -135,34 +154,50 @@ class _PantallaEquipamientoState extends State<PantallaEquipamiento> {
       context,
       DetalleCliente(
         titulo: promocion == null ? nombre : dato(promocion, 'titulo'),
+        icono: Icons.inventory_2_outlined,
         fotos: [
           if (banner != null && banner.isNotEmpty) _foto(banner),
           for (final ruta in rutasProducto(producto)) _foto(ruta),
         ],
         children: [
-          if (promocion != null) Text(nombre),
-          Text(
-            oferta == null
-                ? precioMx(precio)
-                : '${precioMx(oferta)} · Antes ${precioMx(precio)}',
-          ),
-          if (promocion != null)
-            Text(
-              'Vigencia: ${fechaLocal(dato(promocion, 'inicio'))} – ${fechaLocal(dato(promocion, 'fin'))}',
+          TarjetaApp(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: 8,
+              children: [
+                if (promocion != null) Text(nombre),
+                Text(
+                  precioMx(oferta ?? precio),
+                  style: Theme.of(context).textTheme.headlineMedium,
+                ),
+                if (oferta != null) Text('Antes ${precioMx(precio)}'),
+                if (promocion != null)
+                  Text(
+                    'Vigencia: ${fechaLocal(dato(promocion, 'inicio'))} – ${fechaLocal(dato(promocion, 'fin'))}',
+                  ),
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: Chip(label: Text(disponibilidad(producto))),
+                ),
+              ],
             ),
-          Chip(label: Text(disponibilidad(producto))),
+          ),
           for (final (campo, etiqueta) in [
             ('marca', 'Marca'),
             ('modelo', 'Modelo'),
-            ('descripcion', 'Descripción'),
           ])
             if (dato(producto, campo).isNotEmpty)
               FichaCliente(titulo: etiqueta, subtitulo: dato(producto, campo)),
-          BotonPrincipal(
-            texto: promocion == null
-                ? 'Consultar por WhatsApp'
-                : 'Consultar oferta por WhatsApp',
-            alPulsar: () {
+          if (dato(producto, 'descripcion').isNotEmpty)
+            TarjetaApp(child: TextoResumen(dato(producto, 'descripcion'))),
+          FilledButton.icon(
+            icon: const IconoWhatsApp(),
+            label: Text(
+              promocion == null
+                  ? 'Consultar por WhatsApp'
+                  : 'Consultar oferta por WhatsApp',
+            ),
+            onPressed: () {
               if (promocion != null &&
                   !promocionVigente(promocion, DateTime.now())) {
                 avisoCliente(context, 'La promoción ya no está vigente.');
@@ -173,7 +208,8 @@ class _PantallaEquipamientoState extends State<PantallaEquipamiento> {
                     ? ConsultaComercial.producto
                     : ConsultaComercial.promocion,
                 producto: producto,
-                precio: oferta ?? precio,
+                precio: promocion == null ? precio : oferta,
+                tituloPromocion: promocion?['titulo'] as String?,
               );
             },
           ),
@@ -194,11 +230,15 @@ class _PantallaEquipamientoState extends State<PantallaEquipamiento> {
       Widget tarjeta(FilaCliente fila) {
         final producto = FilaCliente.from(fila['productos'] as Map);
         final banner = fila['banner_path'] as String?;
-        return FichaCliente(
+        final ruta = banner == null || banner.isEmpty
+            ? rutasProducto(producto).firstOrNull
+            : banner;
+        return TarjetaVisualCliente(
           titulo: dato(fila, 'titulo'),
+          icono: Icons.local_offer_outlined,
           subtitulo:
               '${precioMx(fila['precio_oferta'])} · ${disponibilidad(producto)}',
-          foto: banner == null || banner.isEmpty ? null : _foto(banner),
+          foto: ruta == null ? null : _foto(ruta),
           alAbrir: () => _detalle(producto, promocion: fila),
         );
       }
@@ -207,7 +247,17 @@ class _PantallaEquipamientoState extends State<PantallaEquipamiento> {
         if (vigentes.isEmpty) {
           return const Center(child: Text('Sin promociones vigentes'));
         }
-        return PageView(children: vigentes.map(tarjeta).toList());
+        return LayoutBuilder(
+          builder: (context, limites) => ListView.separated(
+            scrollDirection: Axis.horizontal,
+            itemCount: vigentes.length,
+            separatorBuilder: (_, _) => const SizedBox(width: 12),
+            itemBuilder: (context, indice) => SizedBox(
+              width: limites.maxWidth * (vigentes.length == 1 ? 1 : .88),
+              child: tarjeta(vigentes[indice]),
+            ),
+          ),
+        );
       }
       return ListaCliente(
         actualizar: _recargarOfertas,
@@ -216,7 +266,11 @@ class _PantallaEquipamientoState extends State<PantallaEquipamiento> {
             texto: 'Volver al catálogo',
             alPulsar: () => setState(() => _ofertas = false),
           ),
-          const EncabezadoApp(titulo: 'Todas las promociones'),
+          const PortadaModulo(
+            titulo: 'Todas las promociones',
+            icono: Icons.local_offer_outlined,
+            foto: 'assets/inicio/senuelos-accesorios.jpg',
+          ),
           TextButton(
             onPressed: _recargarOfertas,
             child: const Text('Actualizar'),
@@ -243,36 +297,51 @@ class _PantallaEquipamientoState extends State<PantallaEquipamiento> {
         ),
       );
     }
-    return IndexedStack(
-      index: _ofertas ? 1 : 0,
-      children: [
-        CatalogoCliente(
-          repo: repo,
-          tipo: TipoCatalogo.equipo,
-          abrirProducto: _detalle,
-          revision: widget.revision,
-          actualizarCabecera: _recargarOfertas,
-          cabecera: [
-            const EncabezadoApp(titulo: 'Promociones'),
-            SizedBox(height: 125, child: _promociones(carrusel: true)),
-            BotonSecundario(
-              texto: 'Ver todas las promociones',
-              alPulsar: () => setState(() {
-                _ofertas = true;
-                _invalidarOfertas();
-              }),
+    return EntradaModulo(
+      modulo: _ofertas,
+      child: IndexedStack(
+        index: _ofertas ? 1 : 0,
+        children: [
+          TickerMode(
+            enabled: !_ofertas,
+            child: CatalogoCliente(
+              repo: repo,
+              tipo: TipoCatalogo.equipo,
+              abrirProducto: _detalle,
+              revision: widget.revision,
+              especieRelacionada: widget.especieRelacionada,
+              actualizarCabecera: widget.especieRelacionada == null
+                  ? _recargarOfertas
+                  : null,
+              cabecera: [
+                if (widget.especieRelacionada == null) ...[
+                  const EncabezadoApp(titulo: 'Promociones'),
+                  SizedBox(
+                    height: 156 + MediaQuery.textScalerOf(context).scale(100),
+                    child: _promociones(carrusel: true),
+                  ),
+                  BotonSecundario(
+                    texto: 'Ver todas las promociones',
+                    alPulsar: () => setState(() {
+                      _ofertas = true;
+                      _invalidarOfertas();
+                    }),
+                  ),
+                  OutlinedButton.icon(
+                    icon: const IconoWhatsApp(),
+                    label: const Text('Contacto comercial'),
+                    onPressed: () => _contacto(ConsultaComercial.general),
+                  ),
+                ],
+              ],
             ),
-            BotonSecundario(
-              texto: 'Contacto comercial',
-              alPulsar: () => _contacto(ConsultaComercial.general),
-            ),
-          ],
-        ),
-        if (_ofertas)
-          _promociones(carrusel: false)
-        else
-          const SizedBox.shrink(),
-      ],
+          ),
+          if (_ofertas)
+            _promociones(carrusel: false)
+          else
+            const SizedBox.shrink(),
+        ],
+      ),
     );
   }
 }
