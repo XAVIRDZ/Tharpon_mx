@@ -1,9 +1,11 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'compartido/servicios/almacen_sesion.dart';
+import 'compartido/servicios/almacen_seguro.dart';
 import 'compartido/servicios/servicio_autenticacion.dart';
 import 'compartido/widgets/cristal_app.dart';
 import 'compartido/widgets/estado_operacion.dart';
@@ -73,12 +75,19 @@ Future<ServicioAutenticacion> _inicializar(
             : 'tharponmx://auth/callback')
       : (retorno.isEmpty ? null : retorno);
   final claveAnterior = 'sb-${uri.host.split('.').first}-auth-token';
+  final claveSesion = admin ? '$claveAnterior-admin-v2' : '$claveAnterior-v2';
+  final preferencias = SharedPreferencesGotrueAsyncStorage();
+  final seguro = !kIsWeb && defaultTargetPlatform == TargetPlatform.android
+      ? DatosAuthSeguros(
+          const FlutterSecureStorage(),
+          preferencias,
+          'tharpon:${variante.name}:${uri.host}',
+        )
+      : null;
   final almacen = AlmacenSesion(
-    SharedPreferencesLocalStorage(
-      persistSessionKey: admin
-          ? '$claveAnterior-admin-v2'
-          : '$claveAnterior-v2',
-    ),
+    seguro == null
+        ? SharedPreferencesLocalStorage(persistSessionKey: claveSesion)
+        : SesionSegura(seguro, claveSesion),
     anterior: admin
         ? null
         : SharedPreferencesLocalStorage(persistSessionKey: claveAnterior),
@@ -91,7 +100,7 @@ Future<ServicioAutenticacion> _inicializar(
       authFlowType: AuthFlowType.pkce,
       localStorage: almacen,
       pkceAsyncStorage: AlmacenVerificadorPkce(
-        SharedPreferencesGotrueAsyncStorage(),
+        seguro ?? preferencias,
         almacen,
         prefijo: admin ? 'admin-' : '',
       ),

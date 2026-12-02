@@ -431,6 +431,14 @@ class _FotoClienteState extends State<FotoCliente> {
   bool get _esLocal => !widget.personal && _fotosLocales.contains(widget.ruta);
   late Future<String> _url = _firmar(false);
   bool _reintentado = false;
+  NetworkImage? _imagenPersonal;
+
+  @override
+  void dispose() {
+    final imagen = _imagenPersonal;
+    if (imagen != null) unawaited(imagen.evict());
+    super.dispose();
+  }
 
   Future<String> _firmar(bool renovar) => consultaAcotada(
     () => widget.repo.firmar(
@@ -446,6 +454,9 @@ class _FotoClienteState extends State<FotoCliente> {
     if (oldWidget.ruta != widget.ruta ||
         oldWidget.repo != widget.repo ||
         oldWidget.personal != widget.personal) {
+      final imagen = _imagenPersonal;
+      if (imagen != null) unawaited(imagen.evict());
+      _imagenPersonal = null;
       _reintentado = false;
       if (!_esLocal) _url = _firmar(false);
     }
@@ -476,8 +487,14 @@ class _FotoClienteState extends State<FotoCliente> {
               const Center(child: Icon(Icons.image_outlined));
         }
         if (estado.hasError) return _fallo();
-        return Image.network(
-          estado.requireData,
+        final imagen = NetworkImage(estado.requireData);
+        if (widget.personal && _imagenPersonal != imagen) {
+          final anterior = _imagenPersonal;
+          if (anterior != null) unawaited(anterior.evict());
+          _imagenPersonal = imagen;
+        }
+        return Image(
+          image: imagen,
           fit: BoxFit.cover,
           errorBuilder: (_, _, _) {
             if (!_reintentado) {

@@ -6,6 +6,8 @@ El [sistema visual de Flutter](docs/diseno/sistema_visual/README.md) documenta e
 
 ## Estado del proyecto
 
+La [guía de entrega 1.0.0](docs/entrega_final.md) reúne los manuales, los artefactos previstos y las comprobaciones pendientes antes de distribuir.
+
 Cliente y Admin incorporan el sistema Dark Liquid Glass, iconos Android por flavor y navegación con confirmación de salida. Cliente incluye catálogo, guía de especies y consejos, mapa, clima, mareas, perfil, capturas y reportes. Admin gestiona el contenido y la configuración comercial de WhatsApp.
 
 La estabilización automatizada concluyó con 66 pruebas aprobadas, análisis estático limpio y ambos APK de depuración compilados. Las seis migraciones locales coinciden con el historial alojado de Supabase. La validación física autenticada previa a publicación se detalla por módulo en el [informe de estabilización](docs/estabilizacion.md).
