@@ -25,7 +25,11 @@ La versión del proyecto es `1.0.0+1`. Antes de distribuir una actualización, c
 
 ## Artefactos previstos
 
-Con claves definitivas y tras cerrar el bloqueo de Storage, ejecuta `powershell -NoProfile -File .\scripts\compilar-entrega.ps1`. El asistente solicita ruta, alias y contraseñas de ambos sabores en una ejecución. Las contraseñas se introducen ocultas y las variables se retiran al terminar cada flavor.
+Para preparar candidatos firmados de primera distribución, ejecuta `powershell -NoProfile -File .\scripts\compilar-entrega.ps1 -PrepararFirmas`. El asistente crea o reutiliza `tharpon-cliente.jks` y `tharpon-admin.jks` en `%LOCALAPPDATA%\TharponMX\Firmas`, con acceso restringido a la cuenta actual y SYSTEM. Las contraseñas se introducen ocultas y las variables se retiran al terminar cada flavor. Para incorporar almacenes existentes, ejecuta el mismo asistente sin el parámetro.
+
+Conserva un respaldo cifrado de ambos JKS en otro dispositivo seguro y registra sus contraseñas en un gestor separado. Verifica la copia con `keytool -list` y compara sus huellas con `certificados-sha256.txt`. Mantén los JKS fuera de Git y de la carpeta de entrega.
+
+Storage sigue pendiente de validación aislada. Los cuatro archivos firmados son candidatos y su publicación requiere cerrar ese pendiente. El asistente genera `SHA256SUMS.txt` y las huellas públicas de los certificados después de completar ambos sabores.
 
 `Tharpon_MX_Cliente.apk`, `Tharpon_MX_Admin.apk`, `Tharpon_MX_Cliente.aab` y `Tharpon_MX_Admin.aab`. Los APK se instalan en el teléfono; los AAB son para el canal de distribución. La carpeta local debe contener también este índice y la documentación enlazada, sin almacenes de claves ni secretos.
 
